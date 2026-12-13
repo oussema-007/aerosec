@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AeroSec — Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#0a1826; --bg-2:#0d1f31; --panel:#102539; --card:#16304a; --card-2:#183756;
+    --line:#26496b; --line-soft:#1c3a57;
+    --ink:#eaf1f8; --ink-dim:#a9bed3; --ink-mute:#6d88a2;
+    --accent:#4cc4f2;
+    --z-land:#f4b740; --z-dmz:#ef7a45; --z-air:#34c08a; --z-admin:#8b7bf0; --z-soc:#4cc4f2;
+    --danger:#ef5350; --ok:#34c08a; --warn:#f4b740;
+    --font-display:"Saira","Saira Condensed",system-ui,sans-serif;
+    --font-sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --maxw:1180px;
+    --pad-top:env(safe-area-inset-top,0px);
+    --pad-bot:env(safe-area-inset-bottom,0px);
+    box-sizing:border-box;
+    padding-top:var(--pad-top); padding-bottom:var(--pad-bot);
+  }
+  *,*::before,*::after{box-sizing:inherit}
+  html{scroll-behavior:smooth; scroll-padding-top:calc(var(--pad-top) + 58px); -webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--font-sans); font-size:16px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(1100px 480px at 50% -220px, rgba(76,196,242,.16), transparent 70%),
+      radial-gradient(700px 360px at 88% 4%, rgba(139,123,240,.10), transparent 70%);
+    background-attachment:fixed;
+  }
+
+  /* ---------- nav ---------- */
+  .nav{
+    position:sticky; top:0; z-index:40;
+    background:rgba(9,22,35,.82); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-soft);
+    padding-top:var(--pad-top);
+  }
+  .nav-in{max-width:var(--maxw); margin:0 auto; display:flex; align-items:center; gap:18px;
+    padding:0 20px; height:58px; overflow-x:auto; scrollbar-width:none;}
+  .nav-in::-webkit-scrollbar{display:none}
+  .brand{display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:800;
+    letter-spacing:.02em; font-size:18px; color:var(--ink); white-space:nowrap; flex:0 0 auto;}
+  .brand .beacon{width:11px; height:11px; border-radius:50%; background:var(--accent);
+    box-shadow:0 0 0 4px rgba(76,196,242,.16), 0 0 14px 1px rgba(76,196,242,.6);}
+  .nav a{color:var(--ink-mute); text-decoration:none; font-size:13.5px; font-weight:500;
+    white-space:nowrap; padding:6px 2px; border-bottom:2px solid transparent; flex:0 0 auto; transition:color .15s;}
+  .nav a:hover{color:var(--ink)}
+  .nav .sp{flex:1 1 auto}
+
+  /* ---------- layout ---------- */
+  main{max-width:var(--maxw); margin:0 auto; padding:0 20px 90px}
+  section{padding:52px 0 8px; border-top:1px solid transparent}
+  .sec-head{margin:0 0 22px}
+  .sec-tag{font-family:var(--font-mono); font-size:12px; color:var(--accent); font-weight:500; margin:0 0 8px}
+  h2{font-family:var(--font-display); font-weight:700; font-size:clamp(24px,3.4vw,34px);
+    letter-spacing:-.01em; margin:0 0 8px; line-height:1.1}
+  .sec-sub{color:var(--ink-dim); max-width:70ch; margin:0; font-size:15px}
+  h3{font-family:var(--font-display); font-weight:600; font-size:17px; margin:0 0 4px; letter-spacing:.01em}
+
+  /* ---------- masthead ---------- */
+  .masthead{padding:64px 0 30px}
+  .eyebrow-row{display:flex; align-items:center; gap:10px; margin-bottom:20px; color:var(--ink-mute);
+    font-family:var(--font-mono); font-size:12.5px}
+  .eyebrow-row .beacon{width:9px;height:9px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 12px 1px rgba(76,196,242,.6)}
+  .title{font-family:var(--font-display); font-weight:800; letter-spacing:-.015em;
+    font-size:clamp(46px,10vw,104px); line-height:.92; margin:0;
+    background:linear-gradient(180deg,#ffffff 10%, #bcd4ec 96%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .lede{font-size:clamp(16px,2vw,20px); color:var(--ink-dim); max-width:64ch; margin:20px 0 0; line-height:1.5}
+  .lede b{color:var(--ink); font-weight:600}
+  .facts{display:flex; flex-wrap:wrap; gap:10px; margin-top:30px}
+  .fact{display:flex; align-items:center; gap:9px; padding:9px 14px; background:var(--panel);
+    border:1px solid var(--line-soft); border-radius:9px; font-size:13.5px; color:var(--ink-dim)}
+  .fact .tk{width:7px; height:7px; border-radius:2px; background:var(--accent); flex:0 0 auto}
+  .fact b{color:var(--ink); font-weight:600}
+  .stds{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .std{font-family:var(--font-mono); font-size:12px; color:var(--ink-mute);
+    border:1px dashed var(--line); border-radius:20px; padding:4px 12px}
+
+  /* ---------- legend ---------- */
+  .legend{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px;
+    background:var(--panel); border:1px solid var(--line-soft); border-radius:14px; padding:18px 20px; margin-top:6px}
+  .legend h4{margin:0 0 12px; font-family:var(--font-mono); font-size:11.5px; letter-spacing:.06em;
+    color:var(--ink-mute); font-weight:500}
+  .lg-item{display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--ink-dim); margin-bottom:9px}
+  .lg-item:last-child{margin-bottom:0}
+  .sw{width:16px; height:16px; border-radius:4px; flex:0 0 auto; border:1px solid rgba(255,255,255,.14)}
+  .ln{width:26px; height:0; flex:0 0 auto; border-top-width:3px; border-top-style:solid}
+
+  /* ---------- topology ---------- */
+  .topo-wrap{background:
+      linear-gradient(180deg, rgba(76,196,242,.04), transparent 40%),
+      var(--bg-2);
+    border:1px solid var(--line-soft); border-radius:16px; padding:10px; overflow:hidden}
+  .topo-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  .topo-scroll svg{display:block; width:100%; min-width:760px; height:auto}
+  /* svg element styling */
+  .n-card{fill:var(--card); stroke:var(--line); stroke-width:1.2}
+  .n-perim{fill:#231320; stroke:var(--danger); stroke-width:1.5}
+  .n-core{fill:#12283f; stroke:var(--accent); stroke-width:1.4}
+  .n-router{fill:#152a41; stroke:var(--line); stroke-width:1.2}
+  .n-net{fill:#0f2035; stroke:var(--line-soft); stroke-width:1.1}
+  .ospf-area{fill:rgba(139,123,240,.05); stroke:rgba(139,123,240,.5); stroke-width:1.1; stroke-dasharray:5 5}
+  .t-title{fill:var(--ink); font-family:var(--font-display); font-weight:600; font-size:15px}
+  .t-sub{fill:var(--ink-dim); font-family:var(--font-sans); font-size:11.5px}
+  .t-mono{fill:var(--ink-mute); font-family:var(--font-mono); font-size:11px}
+  .t-zone{font-family:var(--font-display); font-weight:700; font-size:15px}
+  .t-host{fill:var(--ink); font-family:var(--font-sans); font-weight:600; font-size:13.5px}
+  .t-badge{font-family:var(--font-mono); font-size:10.5px}
+  .link{fill:none; stroke:#3a6188; stroke-width:2}
+  .link-nat{fill:none; stroke:var(--line); stroke-width:1.6; stroke-dasharray:4 4}
+  .link-span{fill:none; stroke:var(--accent); stroke-width:1.8; stroke-dasharray:2 5; opacity:.85}
+  .lbl{fill:var(--ink-dim); font-family:var(--font-mono); font-size:10.5px; stroke:var(--bg-2);
+    stroke-width:3; paint-order:stroke; stroke-linejoin:round}
+  .lbl-a{fill:var(--accent)}
+  @media (prefers-reduced-motion: no-preference){
+    .draw{stroke-dasharray:1; stroke-dashoffset:1; animation:draw 1.1s ease forwards}
+    .draw.d2{animation-delay:.25s}.draw.d3{animation-delay:.5s}
+    @keyframes draw{to{stroke-dashoffset:0}}
+    /* dashed links keep their pattern; animate opacity instead */
+    .link-nat,.link-span{opacity:0; animation:fade .8s ease .6s forwards}
+    @keyframes fade{to{opacity:.85}}
+  }
+
+  /* ---------- zone cards ---------- */
+  .zgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:14px}
+  .zcard{background:var(--card); border:1px solid var(--line-soft); border-radius:13px; overflow:hidden;
+    border-top:3px solid var(--zc)}
+  .zcard .zc-top{padding:14px 16px 10px; background:linear-gradient(180deg, color-mix(in srgb,var(--zc) 12%, transparent), transparent)}
+  .zc-name{font-family:var(--font-display); font-weight:700; font-size:18px; color:var(--zc); letter-spacing:.01em}
+  .zc-net{font-family:var(--font-mono); font-size:12px; color:var(--ink-mute); margin-top:2px}
+  .zc-body{padding:4px 16px 16px}
+  .zc-row{display:flex; gap:8px; font-size:13px; padding:6px 0; border-top:1px solid var(--line-soft)}
+  .zc-row:first-child{border-top:none}
+  .zc-k{color:var(--ink-mute); flex:0 0 74px}
+  .zc-v{color:var(--ink-dim)}
+  .zc-v b{color:var(--ink); font-weight:600}
+  .zc-v .m{font-family:var(--font-mono); font-size:12px; color:var(--ink)}
+  .tag{display:inline-block; font-family:var(--font-mono); font-size:10.5px; padding:2px 7px; border-radius:5px;
+    color:var(--zc); background:rgba(255,255,255,.06); border:1px solid var(--zc);}
+  @supports (background:color-mix(in srgb,red,blue)){
+    .tag{background:color-mix(in srgb,var(--zc) 16%, transparent); border-color:color-mix(in srgb,var(--zc) 40%, transparent)}
+  }
+  .tag.red{background:rgba(239,83,80,.14); color:#ff8a87; border-color:rgba(239,83,80,.45)}
+
+  /* ---------- matrix ---------- */
+  .split{display:grid; grid-template-columns:minmax(0,1fr); gap:22px}
+  @media(min-width:900px){.split{grid-template-columns:0.95fr 1.05fr}}
+  .matrix-wrap{overflow-x:auto}
+  table.mx{border-collapse:collapse; width:100%; font-size:13px; min-width:340px}
+  table.mx th, table.mx td{border:1px solid var(--line-soft); padding:9px 8px; text-align:center}
+  table.mx thead th{background:var(--panel); font-weight:600; color:var(--ink-dim); font-family:var(--font-display); font-size:12.5px}
+  table.mx tbody th{background:var(--panel); text-align:left; font-weight:600; white-space:nowrap; padding-left:12px;
+    font-family:var(--font-display); font-size:13px}
+  .yes{color:var(--ok); font-weight:700}
+  .no{color:var(--ink-mute)}
+  .dash{color:var(--line)}
+  .zdot{display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px; vertical-align:middle}
+  .rules-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
+  .rule{display:grid; grid-template-columns:58px 1fr; gap:12px; background:var(--card); border:1px solid var(--line-soft);
+    border-radius:9px; padding:10px 13px; align-items:baseline}
+  .rule .rid{font-family:var(--font-mono); font-size:12px; color:var(--accent); font-weight:600}
+  .rule .rtx{font-size:13.5px; color:var(--ink-dim)}
+  .rule .rtx b{color:var(--ink); font-weight:600}
+  .rule.drop{border-color:rgba(239,83,80,.35)}
+  .rule.drop .rid{color:#ff8a87}
+
+  /* ---------- flow (telemetry) ---------- */
+  .flow{display:flex; flex-direction:column; gap:16px}
+  .fan{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,260px); gap:16px; align-items:center}
+  @media(max-width:760px){.fan{grid-template-columns:1fr; gap:12px}}
+  .sources{display:flex; flex-direction:column; gap:10px}
+  .src{background:var(--card); border:1px solid var(--line-soft); border-left:3px solid var(--sc,var(--accent));
+    border-radius:10px; padding:11px 14px}
+  .src .st{font-weight:600; font-size:14px; color:var(--ink)}
+  .src .sd{font-size:12.5px; color:var(--ink-dim); margin-top:2px}
+  .src .sp{font-family:var(--font-mono); font-size:11.5px; color:var(--ink-mute); margin-top:4px}
+  .arrII{display:flex; align-items:center; justify-content:center; color:var(--accent); font-size:24px; opacity:.8}
+  @media(max-width:760px){.arrII{transform:rotate(90deg)}}
+  .sink{background:linear-gradient(180deg,rgba(76,196,242,.10),transparent), var(--card-2);
+    border:1px solid var(--accent); border-radius:12px; padding:16px}
+  .sink h3{color:var(--accent)}
+  .sink ul{margin:8px 0 0; padding-left:18px; font-size:13px; color:var(--ink-dim)}
+  .sink li{margin:4px 0}
+  .note{font-size:12.5px; color:var(--ink-mute); background:var(--panel); border:1px dashed var(--line);
+    border-radius:9px; padding:10px 14px}
+  .note b{color:var(--ink-dim); font-weight:600}
+
+  /* ---------- SOAR steps ---------- */
+  .steps{position:relative; margin:0; padding:0; list-style:none}
+  .step{position:relative; padding:0 0 20px 54px}
+  .step::before{content:""; position:absolute; left:17px; top:6px; bottom:-6px; width:2px; background:var(--line)}
+  .step:last-child{padding-bottom:0}
+  .step:last-child::before{display:none}
+  .step .num{position:absolute; left:0; top:0; width:36px; height:36px; border-radius:50%;
+    background:var(--panel); border:1px solid var(--line); color:var(--accent);
+    font-family:var(--font-mono); font-weight:600; font-size:14px; display:flex; align-items:center; justify-content:center}
+  .step .sc{background:var(--card); border:1px solid var(--line-soft); border-radius:11px; padding:12px 15px}
+  .step h3{font-size:15px; margin:0 0 3px}
+  .step p{margin:0; font-size:13.5px; color:var(--ink-dim)}
+  .step p .m{font-family:var(--font-mono); font-size:12px; color:var(--ink); background:rgba(76,196,242,.09);
+    padding:1px 5px; border-radius:4px}
+  .step.enforce .num{background:rgba(52,192,138,.14); border-color:var(--ok); color:var(--ok)}
+  .branch{display:grid; gap:10px; margin-top:10px}
+  @media(min-width:680px){.branch{grid-template-columns:1fr 1fr 1fr}}
+  .bcard{border-radius:9px; padding:11px 13px; font-size:12.8px; background:var(--card-2); border:1px solid var(--line-soft)}
+  .bcard .bh{font-family:var(--font-display); font-weight:600; font-size:13px; margin-bottom:3px; display:flex; align-items:center; gap:7px}
+  .bcard.symbolic{border-color:rgba(244,183,64,.4)} .bcard.symbolic .bh{color:var(--warn)}
+  .bcard.real{border-color:rgba(52,192,138,.55); background:rgba(52,192,138,.07)} .bcard.real .bh{color:var(--ok)}
+  .bcard.caseb{border-color:rgba(139,123,240,.45)} .bcard.caseb .bh{color:#a99bff}
+  .bcard .bd{color:var(--ink-dim)} .bcard .m{font-family:var(--font-mono); font-size:11.5px; color:var(--ink)}
+  .pill-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .outcome{margin-top:14px; display:flex; align-items:center; gap:12px; background:rgba(52,192,138,.08);
+    border:1px solid rgba(52,192,138,.4); border-radius:11px; padding:13px 16px}
+  .outcome .ic{font-size:20px; color:var(--ok)}
+  .outcome .m{font-family:var(--font-mono); font-size:12.5px; color:var(--ink)}
+
+  /* ---------- rule tables ---------- */
+  .tbl-wrap{overflow-x:auto; border:1px solid var(--line-soft); border-radius:12px}
+  table.rt{border-collapse:collapse; width:100%; font-size:13px; min-width:520px}
+  table.rt caption{caption-side:top; text-align:left; padding:14px 16px 10px; font-family:var(--font-display);
+    font-weight:600; font-size:15px; color:var(--ink)}
+  table.rt caption .cs{display:block; font-family:var(--font-sans); font-weight:400; font-size:12.5px; color:var(--ink-mute); margin-top:2px}
+  table.rt th, table.rt td{padding:9px 14px; text-align:left; border-top:1px solid var(--line-soft)}
+  table.rt thead th{background:var(--panel); color:var(--ink-mute); font-weight:600; font-family:var(--font-mono);
+    font-size:11.5px; letter-spacing:.03em; border-top:none}
+  table.rt tbody tr:hover{background:rgba(76,196,242,.04)}
+  .rid2{font-family:var(--font-mono); color:var(--accent); font-weight:600}
+  .lvl{font-family:var(--font-mono); font-weight:600; text-align:center}
+  .lvl.hi{color:#ff8a87}.lvl.mid{color:var(--warn)}.lvl.lo{color:var(--ink-mute)}
+  .mit{font-family:var(--font-mono); font-size:11.5px; color:var(--z-admin)}
+  .st-ok{color:var(--ok); font-size:12px}.st-pend{color:var(--warn); font-size:12px}.st-na{color:var(--ink-mute); font-size:12px}
+
+  /* ---------- stack ---------- */
+  .stack{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px}
+  .scard{background:var(--card); border:1px solid var(--line-soft); border-radius:13px; padding:16px 18px; border-top:3px solid var(--sc)}
+  .scard h3{color:var(--sc)}
+  .scard .sc-meta{font-family:var(--font-mono); font-size:11.5px; color:var(--ink-mute); margin:0 0 10px}
+  .scard ul{list-style:none; margin:0; padding:0}
+  .scard li{display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:6px 0; border-top:1px solid var(--line-soft)}
+  .scard li:first-child{border-top:none}
+  .scard li .svc{color:var(--ink)}
+  .scard li .prt{font-family:var(--font-mono); font-size:11.5px; color:var(--ink-mute); white-space:nowrap}
+  .stopped{opacity:.55}
+  .stopped .svc::after{content:" · stopped"; color:var(--danger); font-size:11px}
+
+  /* ---------- footer ---------- */
+  footer{max-width:var(--maxw); margin:40px auto 0; padding:26px 20px 40px; border-top:1px solid var(--line-soft);
+    color:var(--ink-mute); font-size:13px; display:flex; flex-wrap:wrap; gap:8px 26px; align-items:baseline}
+  footer b{color:var(--ink-dim); font-weight:600}
+  footer .m{font-family:var(--font-mono); font-size:12px}
+  .fspacer{flex:1 1 auto}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-in">
+    <span class="brand"><span class="beacon"></span>AeroSec</span>
+    <span class="sp"></span>
+    <a href="#topology">Topology</a>
+    <a href="#zones">Zones</a>
+    <a href="#segmentation">Segmentation</a>
+    <a href="#telemetry">Detection</a>
+    <a href="#soar">Response</a>
+    <a href="#rules">Rules</a>
+    <a href="#stack">SOC stack</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div class="eyebrow-row"><span class="beacon"></span>Security architecture reference · OACA internship deliverable</div>
+    <h1 class="title">AeroSec</h1>
+    <p class="lede">A five-zone, simulated <b>airport IT/OT network</b> built as a full detection-engineering lab: a segmented enterprise network with a Windows domain, a deliberately vulnerable public-facing web app, an attacker workstation, and a SOC running a real <b>SIEM + IDS + SOAR</b> pipeline with autonomous, LLM-assisted response.</p>
+
+    <div class="facts">
+      <span class="fact"><span class="tk"></span><b>5</b> segmented zones</span>
+      <span class="fact"><span class="tk"></span><b>Wazuh 4.9.2</b> SIEM</span>
+      <span class="fact"><span class="tk"></span><b>pfSense + Snort</b> perimeter IDS</span>
+      <span class="fact"><span class="tk"></span><b>TheHive + Cortex</b> case mgmt</span>
+      <span class="fact"><span class="tk"></span><b>Shuffle</b> SOAR + Groq LLM triage</span>
+      <span class="fact"><span class="tk"></span>Auto <b>active-response</b> block</span>
+    </div>
+    <div class="stds">
+      <span class="std">MITRE ATT&amp;CK</span>
+      <span class="std">NIS2</span>
+      <span class="std">ICAO Annex 17</span>
+      <span class="std">GNS3 + VMware Workstation</span>
+    </div>
+  </header>
+
+  <!-- LEGEND -->
+  <section id="legend" style="padding-top:20px">
+    <div class="legend">
+      <div>
+        <h4>Zones</h4>
+        <div class="lg-item"><span class="sw" style="background:var(--z-land)"></span>Landside — public / untrusted</div>
+        <div class="lg-item"><span class="sw" style="background:var(--z-dmz)"></span>DMZ — exposed services</div>
+        <div class="lg-item"><span class="sw" style="background:var(--z-air)"></span>Airside — restricted ops</div>
+        <div class="lg-item"><span class="sw" style="background:var(--z-admin)"></span>Admin — management / AD</div>
+        <div class="lg-item"><span class="sw" style="background:var(--z-soc)"></span>SOC — blue-team / monitoring</div>
+      </div>
+      <div>
+        <h4>Node types</h4>
+        <div class="lg-item"><span class="sw" style="background:#231320;border-color:var(--danger)"></span>Perimeter firewall + IDS</div>
+        <div class="lg-item"><span class="sw" style="background:#12283f;border-color:var(--accent)"></span>L3 core switch (segmentation)</div>
+        <div class="lg-item"><span class="sw" style="background:#152a41"></span>OSPF router</div>
+        <div class="lg-item"><span class="sw" style="background:var(--card)"></span>Zone host / endpoint</div>
+      </div>
+      <div>
+        <h4>Links</h4>
+        <div class="lg-item"><span class="ln" style="border-color:#3a6188"></span>Routed link (L3)</div>
+        <div class="lg-item"><span class="ln" style="border-color:var(--line);border-top-style:dashed"></span>NAT uplink (install-only)</div>
+        <div class="lg-item"><span class="ln" style="border-color:var(--accent);border-top-style:dashed"></span>SPAN mirror (passive tap)</div>
+        <div class="lg-item"><span class="sw" style="background:transparent;border:1px dashed rgba(139,123,240,.6)"></span>OSPF backbone area</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOPOLOGY -->
+  <section id="topology">
+    <div class="sec-head">
+      <p class="sec-tag">// physical + logical topology</p>
+      <h2>Network topology</h2>
+      <p class="sec-sub">One routed core (SW1) fronts four zones and enforces segmentation; an OSPF backbone (R1/R2) links the perimeter and the Airside path. Every zone gateway is <span style="font-family:var(--font-mono);font-size:13px">.1</span>; the default forwarding action is <b>drop</b>.</p>
+    </div>
+
+    <div class="topo-wrap">
+      <div class="topo-scroll">
+        <svg viewBox="0 0 1200 700" role="img" aria-label="AeroSec five-zone network topology diagram">
+          <defs>
+            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M40 0H0V40" fill="none" stroke="#173350" stroke-width="1" opacity=".35"/>
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="1200" height="700" fill="url(#grid)"/>
+
+          <!-- LINKS (drawn first, under nodes) -->
+          <!-- internet -> pfsense -->
+          <path class="link-nat" d="M600 72 L600 104"/>
+          <text class="lbl" x="610" y="92">NAT · install-only</text>
+          <!-- pfsense -> R1 -->
+          <path class="link draw" d="M560 168 L500 214"/>
+          <text class="lbl" x="486" y="192">WAN</text>
+          <!-- R1 <-> R2 -->
+          <path class="link draw" d="M564 243 L636 243"/>
+          <text class="lbl" x="576" y="236">OSPF</text>
+          <!-- R1 -> SW1 -->
+          <path class="link draw d2" d="M486 272 L486 320"/>
+          <text class="lbl" x="496" y="300">uplink /30 · .1↔.2</text>
+          <!-- R2 -> SW1 (Airside path peers into core) -->
+          <path class="link draw d2" d="M714 272 L714 320"/>
+          <!-- SW1 -> zones -->
+          <path class="link draw d3" style="stroke:var(--z-land)" d="M300 396 L122 466"/>
+          <path class="link draw d3" style="stroke:var(--z-dmz)"  d="M430 396 L361 466"/>
+          <path class="link draw d3" style="stroke:var(--z-air)"  d="M600 396 L600 466"/>
+          <path class="link draw d3" style="stroke:var(--z-admin)" d="M770 396 L838 466"/>
+          <path class="link draw d3" style="stroke:var(--z-soc)"  d="M900 396 L1010 466"/>
+          <!-- SPAN mirror SW1 -> SOC eth2 -->
+          <path class="link-span" d="M986 388 C 1150 420 1160 442 1120 466"/>
+          <text class="lbl lbl-a" x="1010" y="430">SPAN → eth2</text>
+
+          <!-- NODES -->
+          <!-- internet -->
+          <g>
+            <rect class="n-net" x="505" y="28" width="190" height="44" rx="9"/>
+            <text class="t-title" x="600" y="49" text-anchor="middle" style="font-size:13.5px">Internet</text>
+            <text class="t-mono" x="600" y="63" text-anchor="middle">VMnet8 NAT · 192.168.13.0/24</text>
+          </g>
+          <!-- pfSense -->
+          <g>
+            <rect class="n-perim" x="450" y="104" width="300" height="64" rx="11"/>
+            <text class="t-title" x="466" y="128">pfSense-FW</text>
+            <text class="t-sub" x="466" y="145">Perimeter firewall + Snort IDS</text>
+            <text class="t-mono" x="466" y="160">WAN 10.10.0.10 · CE 2.7.2 · Snort 2.9.20</text>
+          </g>
+          <!-- OSPF area -->
+          <rect class="ospf-area" x="360" y="196" width="480" height="96" rx="12"/>
+          <text class="t-mono" x="372" y="212" style="fill:#a99bff">OSPF backbone</text>
+          <g>
+            <rect class="n-router" x="408" y="216" width="156" height="56" rx="9"/>
+            <text class="t-title" x="424" y="239" style="font-size:14px">R1</text>
+            <text class="t-sub" x="424" y="254" style="font-size:11px">OSPF · uplink</text>
+            <text class="t-mono" x="424" y="266" style="font-size:10px">10.10.0.2 · rid 2.2.2.2</text>
+          </g>
+          <g>
+            <rect class="n-router" x="636" y="216" width="156" height="56" rx="9"/>
+            <text class="t-title" x="652" y="239" style="font-size:14px">R2</text>
+            <text class="t-sub" x="652" y="254" style="font-size:11px">OSPF · Airside path</text>
+            <text class="t-mono" x="652" y="266" style="font-size:10px">rid 3.3.3.3 · redist static</text>
+          </g>
+          <!-- SW1 core -->
+          <g>
+            <rect class="n-core" x="200" y="320" width="800" height="76" rx="12"/>
+            <text class="t-title" x="600" y="349" text-anchor="middle" style="fill:var(--accent);font-size:16px">SW1 — VyOS L3 core</text>
+            <text class="t-sub" x="600" y="367" text-anchor="middle">Inter-zone router · segmentation firewall · SPAN source</text>
+            <text class="t-mono" x="600" y="383" text-anchor="middle">zone gateways .1 · forward filter default-action drop</text>
+          </g>
+
+          <!-- ZONES -->
+          <!-- Landside -->
+          <g>
+            <rect class="n-card" x="20" y="466" width="205" height="182" rx="11"/>
+            <rect x="20" y="466" width="205" height="5" rx="2.5" fill="var(--z-land)"/>
+            <text class="t-zone" x="36" y="494" style="fill:var(--z-land)">Landside</text>
+            <text class="t-mono" x="36" y="512">10.10.10.0/24 · gw .1</text>
+            <line x1="36" y1="524" x2="209" y2="524" stroke="var(--line-soft)"/>
+            <text class="t-host" x="36" y="546">Kali Attacker</text>
+            <text class="t-mono" x="36" y="564" style="fill:var(--ink)">10.10.10.100</text>
+            <text class="t-sub" x="36" y="586" style="font-size:11px">Offensive tooling</text>
+            <text class="t-badge" x="36" y="612" style="fill:#ff8a87">▲ attack origin</text>
+            <text class="t-badge" x="36" y="630" style="fill:var(--ink-mute)">Kali 2025.3</text>
+          </g>
+          <!-- DMZ -->
+          <g>
+            <rect class="n-card" x="258.75" y="466" width="205" height="182" rx="11"/>
+            <rect x="258.75" y="466" width="205" height="5" rx="2.5" fill="var(--z-dmz)"/>
+            <text class="t-zone" x="274.75" y="494" style="fill:var(--z-dmz)">DMZ</text>
+            <text class="t-mono" x="274.75" y="512">10.10.20.0/24 · gw .1</text>
+            <line x1="274.75" y1="524" x2="447.75" y2="524" stroke="var(--line-soft)"/>
+            <text class="t-host" x="274.75" y="546">Flask Portal</text>
+            <text class="t-mono" x="274.75" y="564" style="fill:var(--ink)">10.10.20.100</text>
+            <text class="t-sub" x="274.75" y="586" style="font-size:11px">Vulnerable web app · Ubuntu 22.04</text>
+            <text class="t-badge" x="274.75" y="612" style="fill:var(--z-soc)">● Wazuh agent 002 · FIM</text>
+            <text class="t-badge" x="274.75" y="630" style="fill:#ff8a87">◎ attack target</text>
+          </g>
+          <!-- Airside -->
+          <g>
+            <rect class="n-card" x="497.5" y="466" width="205" height="182" rx="11"/>
+            <rect x="497.5" y="466" width="205" height="5" rx="2.5" fill="var(--z-air)"/>
+            <text class="t-zone" x="513.5" y="494" style="fill:var(--z-air)">Airside</text>
+            <text class="t-mono" x="513.5" y="512">10.10.30.0/24 · gw .1</text>
+            <line x1="513.5" y1="524" x2="686.5" y2="524" stroke="var(--line-soft)"/>
+            <text class="t-host" x="513.5" y="546">Airside-PC</text>
+            <text class="t-mono" x="513.5" y="564" style="fill:var(--ink)">10.10.30.100</text>
+            <text class="t-sub" x="513.5" y="586" style="font-size:11px">Restricted endpoint (VPCS)</text>
+            <text class="t-badge" x="513.5" y="612" style="fill:var(--z-air)">✦ restricted ops</text>
+            <text class="t-badge" x="513.5" y="630" style="fill:var(--ink-mute)">routed via R2 (OSPF)</text>
+          </g>
+          <!-- Admin -->
+          <g>
+            <rect class="n-card" x="736.25" y="466" width="205" height="182" rx="11"/>
+            <rect x="736.25" y="466" width="205" height="5" rx="2.5" fill="var(--z-admin)"/>
+            <text class="t-zone" x="752.25" y="494" style="fill:var(--z-admin)">Admin</text>
+            <text class="t-mono" x="752.25" y="512">10.10.40.0/24 · gw .1</text>
+            <line x1="752.25" y1="524" x2="925.25" y2="524" stroke="var(--line-soft)"/>
+            <text class="t-host" x="752.25" y="546">DC01</text>
+            <text class="t-mono" x="752.25" y="564" style="fill:var(--ink)">10.10.40.100</text>
+            <text class="t-sub" x="752.25" y="586" style="font-size:11px">AD DS · aerosec.local · Win2022</text>
+            <text class="t-badge" x="752.25" y="612" style="fill:var(--z-soc)">● Wazuh agent 001 · Sysmon</text>
+            <text class="t-badge" x="752.25" y="630" style="fill:var(--ink-mute)">svc_airport (PtH target)</text>
+          </g>
+          <!-- SOC -->
+          <g>
+            <rect class="n-card" x="975" y="466" width="205" height="182" rx="11"/>
+            <rect x="975" y="466" width="205" height="5" rx="2.5" fill="var(--z-soc)"/>
+            <text class="t-zone" x="991" y="494" style="fill:var(--z-soc)">SOC</text>
+            <text class="t-mono" x="991" y="512">10.10.50.0/24 · gw .1</text>
+            <line x1="991" y1="524" x2="1164" y2="524" stroke="var(--line-soft)"/>
+            <text class="t-host" x="991" y="546">Kali SOC</text>
+            <text class="t-mono" x="991" y="564" style="fill:var(--ink)">10.10.50.100</text>
+            <text class="t-sub" x="991" y="586" style="font-size:11px">SIEM · SOAR · mirror sink</text>
+            <text class="t-badge" x="991" y="612" style="fill:var(--z-soc)">● Wazuh mgr (agent 000)</text>
+            <text class="t-badge" x="991" y="630" style="fill:var(--ink-mute)">+ TheHive · Shuffle</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <p class="note" style="margin-top:12px"><b>Segmentation choice that shapes the whole SOAR design:</b> Landside→DMZ attack traffic is routed <b>directly by SW1</b> (rule 300) and never traverses pfSense — so the perimeter firewall cannot drop it. Enforcement is instead delivered at the host, on the DMZ portal itself (see <a href="#soar" style="color:var(--accent)">Response</a>).</p>
+  </section>
+
+  <!-- ZONES -->
+  <section id="zones">
+    <div class="sec-head">
+      <p class="sec-tag">// zone inventory</p>
+      <h2>The five zones</h2>
+      <p class="sec-sub">Each zone is a host-only VMware segment bridged into GNS3 and routed by SW1. Colour identifies the zone consistently across every diagram on this page.</p>
+    </div>
+    <div class="zgrid">
+
+      <article class="zcard" style="--zc:var(--z-land)">
+        <div class="zc-top"><div class="zc-name">Landside</div><div class="zc-net">10.10.10.0/24 · gw 10.10.10.1</div></div>
+        <div class="zc-body">
+          <div class="zc-row"><span class="zc-k">Host</span><span class="zc-v"><b>Kali Attacker</b> <span class="m">10.10.10.100</span></span></div>
+          <div class="zc-row"><span class="zc-k">Platform</span><span class="zc-v">Kali Linux 2025.3</span></div>
+          <div class="zc-row"><span class="zc-k">Role</span><span class="zc-v">Public / untrusted user zone. Offensive tooling: nmap, sqlmap, hydra, gobuster, nikto.</span></div>
+          <div class="zc-row"><span class="zc-k">Reaches</span><span class="zc-v">DMZ only <span class="tag red">attack origin</span></span></div>
+        </div>
+      </article>
+
+      <article class="zcard" style="--zc:var(--z-dmz)">
+        <div class="zc-top"><div class="zc-name">DMZ</div><div class="zc-net">10.10.20.0/24 · gw 10.10.20.1</div></div>
+        <div class="zc-body">
+          <div class="zc-row"><span class="zc-k">Host</span><span class="zc-v"><b>Flask Portal</b> <span class="m">10.10.20.100</span></span></div>
+          <div class="zc-row"><span class="zc-k">Platform</span><span class="zc-v">Ubuntu 22.04.5 · Flask/Werkzeug 2.0.3</span></div>
+          <div class="zc-row"><span class="zc-k">Role</span><span class="zc-v">Deliberately vulnerable airport portal (SQLi, weak auth, upload→RCE).</span></div>
+          <div class="zc-row"><span class="zc-k">Sensor</span><span class="zc-v"><span class="tag">Wazuh agent 002</span> + real-time FIM on <span class="m">uploads/</span>. <b>Host enforcement point.</b></span></div>
+        </div>
+      </article>
+
+      <article class="zcard" style="--zc:var(--z-air)">
+        <div class="zc-top"><div class="zc-name">Airside</div><div class="zc-net">10.10.30.0/24 · gw 10.10.30.1</div></div>
+        <div class="zc-body">
+          <div class="zc-row"><span class="zc-k">Host</span><span class="zc-v"><b>Airside-PC</b> <span class="m">10.10.30.100</span></span></div>
+          <div class="zc-row"><span class="zc-k">Platform</span><span class="zc-v">VPCS endpoint</span></div>
+          <div class="zc-row"><span class="zc-k">Role</span><span class="zc-v">Restricted operations zone (critical/OT analogue). Reached via R2 over OSPF.</span></div>
+          <div class="zc-row"><span class="zc-k">Reaches</span><span class="zc-v">Nothing outbound — pivot target for Attack Phase 2.</span></div>
+        </div>
+      </article>
+
+      <article class="zcard" style="--zc:var(--z-admin)">
+        <div class="zc-top"><div class="zc-name">Admin</div><div class="zc-net">10.10.40.0/24 · gw 10.10.40.1</div></div>
+        <div class="zc-body">
+          <div class="zc-row"><span class="zc-k">Host</span><span class="zc-v"><b>DC01</b> <span class="m">10.10.40.100</span></span></div>
+          <div class="zc-row"><span class="zc-k">Platform</span><span class="zc-v">Windows Server 2022 · AD DS <span class="m">aerosec.local</span></span></div>
+          <div class="zc-row"><span class="zc-k">Role</span><span class="zc-v">Domain controller + service account <span class="m">svc_airport</span> (PtH target).</span></div>
+          <div class="zc-row"><span class="zc-k">Sensor</span><span class="zc-v"><span class="tag">Wazuh agent 001</span> + Sysmon 15.21 (endpoint telemetry).</span></div>
+        </div>
+      </article>
+
+      <article class="zcard" style="--zc:var(--z-soc)">
+        <div class="zc-top"><div class="zc-name">SOC</div><div class="zc-net">10.10.50.0/24 · gw 10.10.50.1</div></div>
+        <div class="zc-body">
+          <div class="zc-row"><span class="zc-k">Host</span><span class="zc-v"><b>Kali SOC</b> <span class="m">10.10.50.100</span></span></div>
+          <div class="zc-row"><span class="zc-k">Platform</span><span class="zc-v">Kali Linux · Docker (10 containers)</span></div>
+          <div class="zc-row"><span class="zc-k">Role</span><span class="zc-v">Blue-team hub: Wazuh SIEM, TheHive/Cortex, Shuffle SOAR, mirror sink, jump box.</span></div>
+          <div class="zc-row"><span class="zc-k">Reaches</span><span class="zc-v">All zones (management) <span class="tag">SOC → any</span></span></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- SEGMENTATION -->
+  <section id="segmentation">
+    <div class="sec-head">
+      <p class="sec-tag">// SW1 zero-trust policy</p>
+      <h2>Zone segmentation</h2>
+      <p class="sec-sub">SW1 runs a stateful VyOS forward filter with a default drop. Only the flows below are permitted — everything else is denied, including any lateral movement out of the DMZ.</p>
+    </div>
+    <div class="split">
+      <div>
+        <h3 style="margin-bottom:12px">Policy matrix</h3>
+        <div class="matrix-wrap">
+          <table class="mx" aria-label="zone-to-zone allow matrix">
+            <thead>
+              <tr><th>from ↓ / to →</th>
+                <th><span class="zdot" style="background:var(--z-land)"></span>Land</th>
+                <th><span class="zdot" style="background:var(--z-dmz)"></span>DMZ</th>
+                <th><span class="zdot" style="background:var(--z-air)"></span>Air</th>
+                <th><span class="zdot" style="background:var(--z-admin)"></span>Admin</th>
+                <th><span class="zdot" style="background:var(--z-soc)"></span>SOC</th></tr>
+            </thead>
+            <tbody>
+              <tr><th><span class="zdot" style="background:var(--z-land)"></span>Landside</th><td class="dash">—</td><td class="yes">✔</td><td class="no">✕</td><td class="no">✕</td><td class="no">✕</td></tr>
+              <tr><th><span class="zdot" style="background:var(--z-dmz)"></span>DMZ</th><td class="no">✕</td><td class="dash">—</td><td class="no">✕</td><td class="no">✕</td><td class="no">✕</td></tr>
+              <tr><th><span class="zdot" style="background:var(--z-air)"></span>Airside</th><td class="no">✕</td><td class="no">✕</td><td class="dash">—</td><td class="no">✕</td><td class="no">✕</td></tr>
+              <tr><th><span class="zdot" style="background:var(--z-admin)"></span>Admin</th><td class="no">✕</td><td class="yes">✔</td><td class="yes">✔</td><td class="dash">—</td><td class="no">✕</td></tr>
+              <tr><th><span class="zdot" style="background:var(--z-soc)"></span>SOC</th><td class="yes">✔</td><td class="yes">✔</td><td class="yes">✔</td><td class="yes">✔</td><td class="dash">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:14px">Return traffic is allowed statefully (rule 10, <span style="font-family:var(--font-mono);font-size:12px">established/related</span>). The matrix shows connection-initiating direction only.</p>
+      </div>
+      <div>
+        <h3 style="margin-bottom:12px">Forward-filter rules</h3>
+        <ul class="rules-list">
+          <li class="rule"><span class="rid">10</span><span class="rtx"><b>Stateful return</b> — accept established / related.</span></li>
+          <li class="rule"><span class="rid">100</span><span class="rtx"><b>SOC → any</b> — <span style="font-family:var(--font-mono);font-size:12px">10.10.50.0/24</span> reaches all zones (management).</span></li>
+          <li class="rule"><span class="rid">150</span><span class="rtx"><b>Admin agents → SOC</b> — Admin → SOC on <span style="font-family:var(--font-mono);font-size:12px">tcp 1514/1515</span> (Wazuh enrolment + events).</span></li>
+          <li class="rule"><span class="rid">160</span><span class="rtx"><b>Snort syslog → SOC</b> — pfSense <span style="font-family:var(--font-mono);font-size:12px">10.10.0.10 → SOC udp 514</span>.</span></li>
+          <li class="rule"><span class="rid">170</span><span class="rtx"><b>DMZ agent → SOC</b> — DMZ → SOC on <span style="font-family:var(--font-mono);font-size:12px">tcp 1514/1515</span> (portal telemetry).</span></li>
+          <li class="rule"><span class="rid">200</span><span class="rtx"><b>Admin → DMZ</b> — administration of exposed services.</span></li>
+          <li class="rule"><span class="rid">210</span><span class="rtx"><b>Admin → Airside</b> — administration of restricted ops.</span></li>
+          <li class="rule"><span class="rid">300</span><span class="rtx"><b>Landside → DMZ only</b> — the sole path open to the public zone.</span></li>
+          <li class="rule drop"><span class="rid">drop</span><span class="rtx"><b>default-action drop</b> — everything not listed above is denied.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELEMETRY -->
+  <section id="telemetry">
+    <div class="sec-head">
+      <p class="sec-tag">// detection pipeline</p>
+      <h2>Telemetry &amp; detection</h2>
+      <p class="sec-sub">Three sensor layers feed a single Wazuh manager on the SOC host, where custom decoders and rules turn raw events into MITRE-tagged alerts. A passive SPAN mirror preserves full DMZ packet visibility.</p>
+    </div>
+    <div class="flow">
+      <div class="fan">
+        <div class="sources">
+          <div class="src" style="--sc:var(--z-admin)">
+            <div class="st">DC01 — Sysmon 15.21</div>
+            <div class="sd">Windows endpoint / process telemetry → Wazuh agent 001</div>
+            <div class="sp">SW1 rule 150 · tcp 1514/1515</div>
+          </div>
+          <div class="src" style="--sc:var(--z-dmz)">
+            <div class="st">DMZ Portal — Flask logs + FIM</div>
+            <div class="sd">Werkzeug access logs + file-integrity (uploads/ real-time, rest 12 h) → Wazuh agent 002</div>
+            <div class="sp">SW1 rule 170 · tcp 1514/1515</div>
+          </div>
+          <div class="src" style="--sc:var(--danger)">
+            <div class="st">pfSense — Snort 2.9.20 IDS</div>
+            <div class="sd">9 ET Open categories, snort2-fast → syslog</div>
+            <div class="sp">SW1 rule 160 · udp 514</div>
+          </div>
+        </div>
+        <div class="arrII" aria-hidden="true">▶</div>
+        <div class="sink">
+          <h3>Wazuh Manager</h3>
+          <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--ink-mute);margin-top:2px">Kali SOC · 10.10.50.100 · agent 000</div>
+          <ul>
+            <li>Custom decoders (<span style="font-family:var(--font-mono);font-size:11.5px">flask-werkzeug</span>, <span style="font-family:var(--font-mono);font-size:11.5px">snort2-fast</span>)</li>
+            <li>Local rules 100100–100240 (MITRE-tagged)</li>
+            <li>Alerts → indexer + dashboard</li>
+            <li>Rule ≥ level 10 → <b>integratord</b> → SOAR</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note"><b>SPAN mirror (Part 9.3):</b> SW1 mirrors DMZ traffic to Kali SOC <span style="font-family:var(--font-mono);font-size:12px">eth2</span> (promiscuous, no IP) — a passive full-L7 tap retained for packet-level analysis alongside host-agent detection.</div>
+    </div>
+  </section>
+
+  <!-- SOAR -->
+  <section id="soar">
+    <div class="sec-head">
+      <p class="sec-tag">// automated response</p>
+      <h2>SOAR pipeline &amp; enforcement</h2>
+      <p class="sec-sub">A qualifying alert is enriched, triaged by an LLM, and — if the decision logic says block — enforced automatically. Workflow <span style="font-family:var(--font-mono);font-size:13px">AeroSec-Alert-Triage-v1</span> runs on Shuffle on the SOC host.</p>
+    </div>
+    <ol class="steps">
+      <li class="step"><span class="num">1</span><div class="sc">
+        <h3>Detect &amp; hand off</h3>
+        <p>Wazuh rule ≥ level 10 fires (e.g. <span class="m">100210</span> SQLi, T1190) → <span class="m">integratord</span> → <span class="m">custom-w2thive.py</span> performs a <b>dual POST</b>.</p>
+      </div></li>
+      <li class="step"><span class="num">2</span><div class="sc">
+        <h3>Create the case</h3>
+        <p>POST to TheHive <span class="m">/api/alert</span> with <span class="m">sourceRef</span> de-duplication → alert created (level→severity map 10 Med / 12 High / 14 Crit).</p>
+      </div></li>
+      <li class="step"><span class="num">3</span><div class="sc">
+        <h3>Trigger the workflow</h3>
+        <p>POST to the Shuffle webhook <span class="m">webhook_745bb9b9…</span>; an edge filter (<span class="m">srcip matches .+</span>) drops TheHive's own audit callbacks.</p>
+      </div></li>
+      <li class="step"><span class="num">4</span><div class="sc">
+        <h3>Enrich</h3>
+        <p>AbuseIPDB reputation lookup on the source IP (direct HTTPS via NAT) — score, country, ISP, total reports.</p>
+      </div></li>
+      <li class="step"><span class="num">5</span><div class="sc">
+        <h3>LLM triage</h3>
+        <p>Groq <span class="m">openai/gpt-oss-120b</span> returns strict JSON: <span class="m">recommendation</span> ∈ {block, monitor, dismiss}, <span class="m">confidence</span>, <span class="m">risk_score</span>.</p>
+      </div></li>
+      <li class="step"><span class="num">6</span><div class="sc">
+        <h3>Decide</h3>
+        <p>Guarded decision: kill-switch → <b>RFC1918 safety rail</b> (with lab-attacker <span class="m">10.10.10.0/24</span> carve-out) → threat-intel override → LLM confidence ≥ threshold. Internal SOC IPs are never blocked.</p>
+      </div></li>
+      <li class="step enforce"><span class="num">7</span><div class="sc">
+        <h3>Respond</h3>
+        <p>On a block decision, three actions fire in parallel:</p>
+        <div class="branch">
+          <div class="bcard symbolic"><div class="bh"><span class="pill-dot" style="background:var(--warn)"></span>pfSense alias</div>
+            <div class="bd">PATCH <span class="m">SOAR_blocked_ips</span> + apply (REST, HTTP 80). Central record — <b>symbolic</b> here, since Landside→DMZ never crosses pfSense.</div></div>
+          <div class="bcard real"><div class="bh"><span class="pill-dot" style="background:var(--ok)"></span>Wazuh active-response</div>
+            <div class="bd"><span class="m">!firewall-drop</span> on agent 002 → <b>iptables DROP on the DMZ portal</b>. The real enforcement, where the traffic actually arrives.</div></div>
+          <div class="bcard caseb"><div class="bh"><span class="pill-dot" style="background:#a99bff"></span>TheHive tag</div>
+            <div class="bd">Alert tagged <span class="m">SOAR:blocked</span> (or <span class="m">SOAR:monitored</span>) with a decision summary for the analyst.</div></div>
+        </div>
+        <div class="outcome"><span class="ic">✓</span><span class="m">Result: curl from the attacker (10.10.10.100) → connection times out — traffic dropped end-to-end.</span></div>
+      </div></li>
+    </ol>
+  </section>
+
+  <!-- RULES -->
+  <section id="rules">
+    <div class="sec-head">
+      <p class="sec-tag">// detection content</p>
+      <h2>Detection rules &amp; ATT&amp;CK coverage</h2>
+      <p class="sec-sub">Two custom rule sets: network-layer (Snort on pfSense, decoded on the manager) and host-layer (Flask + FIM on the DMZ portal). Levels drive severity and the SOAR trigger threshold (≥ 10).</p>
+    </div>
+
+    <div class="tbl-wrap" style="margin-bottom:18px">
+      <table class="rt">
+        <caption>Network-layer — Snort / pfSense<span class="cs">snort2-fast decoder · rules 100100–100112</span></caption>
+        <thead><tr><th>Rule</th><th style="text-align:center">Level</th><th>Trigger</th><th>MITRE ATT&amp;CK</th></tr></thead>
+        <tbody>
+          <tr><td class="rid2">100100</td><td class="lvl lo">3</td><td>Any decoded snort2-fast event (base)</td><td class="mit">—</td></tr>
+          <tr><td class="rid2">100110</td><td class="lvl hi">12</td><td>match <span style="font-family:var(--font-mono);font-size:12px">ET SCAN</span></td><td class="mit">T1046 Network Service Discovery</td></tr>
+          <tr><td class="rid2">100111</td><td class="lvl hi">13</td><td>match <span style="font-family:var(--font-mono);font-size:12px">ET EXPLOIT</span></td><td class="mit">T1190 Exploit Public-Facing App</td></tr>
+          <tr><td class="rid2">100112</td><td class="lvl hi">13</td><td>match <span style="font-family:var(--font-mono);font-size:12px">ET TROJAN / ET MALWARE</span></td><td class="mit">T1071 Application Layer Protocol</td></tr>
+          <tr><td class="rid2">100101</td><td class="lvl lo">5</td><td>priority=3 fallback</td><td class="mit">—</td></tr>
+          <tr><td class="rid2">100102</td><td class="lvl mid">8</td><td>priority=2 fallback</td><td class="mit">—</td></tr>
+          <tr><td class="rid2">100103</td><td class="lvl hi">12</td><td>priority=1 fallback</td><td class="mit">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="rt">
+        <caption>Host-layer — Wazuh on the DMZ portal<span class="cs">flask-werkzeug decoder + FIM · rules 100200–100240</span></caption>
+        <thead><tr><th>Rule</th><th style="text-align:center">Level</th><th>Trigger</th><th>MITRE ATT&amp;CK</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="rid2">100200</td><td class="lvl lo">3</td><td>Base portal event (recon noise / parent)</td><td class="mit">—</td><td class="st-ok">✔ live-fire</td></tr>
+          <tr><td class="rid2">100210</td><td class="lvl hi">12</td><td>SQLi patterns in URL</td><td class="mit">T1190 Exploit Public-Facing App</td><td class="st-ok">✔ live-fire</td></tr>
+          <tr><td class="rid2">100220</td><td class="lvl hi">14</td><td>Exec-extension file dropped in <span style="font-family:var(--font-mono);font-size:12px">uploads/</span> (FIM 554)</td><td class="mit">T1505.003 Web Shell</td><td class="st-ok">✔ live-fire</td></tr>
+          <tr><td class="rid2">100221</td><td class="lvl hi">13</td><td>app.py / templates modified (FIM 555)</td><td class="mit">T1554 Compromise Sw Binary</td><td class="st-pend">⏳ pending</td></tr>
+          <tr><td class="rid2">100230</td><td class="lvl mid">10</td><td>HTTP 401 on <span style="font-family:var(--font-mono);font-size:12px">/admin/login</span></td><td class="mit">T1110 Brute Force</td><td class="st-ok">✔ live-fire</td></tr>
+          <tr><td class="rid2">100240</td><td class="lvl mid">10</td><td>HTTP 500 on <span style="font-family:var(--font-mono);font-size:12px">/flights/search</span></td><td class="mit">T1190 (secondary)</td><td class="st-na">logtest only</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section id="stack">
+    <div class="sec-head">
+      <p class="sec-tag">// SOC host · 10 containers</p>
+      <h2>SOC stack</h2>
+      <p class="sec-sub">Everything blue-team runs in Docker on Kali SOC. Cortex is kept stopped for RAM headroom — enrichment is done by direct API calls from Shuffle instead.</p>
+    </div>
+    <div class="stack">
+      <article class="scard" style="--sc:var(--z-soc)">
+        <h3>Wazuh SIEM</h3>
+        <p class="sc-meta">v4.9.2 · single-node</p>
+        <ul>
+          <li><span class="svc">Manager</span><span class="prt">1514/1515 · 514 · 55000</span></li>
+          <li><span class="svc">Indexer</span><span class="prt">9200 (768 MB heap)</span></li>
+          <li><span class="svc">Dashboard</span><span class="prt">443</span></li>
+        </ul>
+      </article>
+      <article class="scard" style="--sc:var(--z-admin)">
+        <h3>TheHive + Cortex</h3>
+        <p class="sc-meta">case management</p>
+        <ul>
+          <li><span class="svc">TheHive 5.2</span><span class="prt">9000</span></li>
+          <li><span class="svc">Cassandra 4.1</span><span class="prt">backend</span></li>
+          <li><span class="svc">Elasticsearch 7.17.28</span><span class="prt">datastore</span></li>
+          <li class="stopped"><span class="svc">Cortex 3.1.7</span><span class="prt">DinD limitation</span></li>
+        </ul>
+      </article>
+      <article class="scard" style="--sc:var(--z-air)">
+        <h3>Shuffle SOAR</h3>
+        <p class="sc-meta">orchestration + LLM triage</p>
+        <ul>
+          <li><span class="svc">Frontend</span><span class="prt">3001</span></li>
+          <li><span class="svc">Backend</span><span class="prt">5001</span></li>
+          <li><span class="svc">Orborus</span><span class="prt">worker runtime</span></li>
+          <li><span class="svc">OpenSearch 2.14.0</span><span class="prt">internal</span></li>
+        </ul>
+      </article>
+      <article class="scard" style="--sc:var(--z-dmz)">
+        <h3>External services</h3>
+        <p class="sc-meta">reached via NAT egress</p>
+        <ul>
+          <li><span class="svc">AbuseIPDB</span><span class="prt">IP reputation</span></li>
+          <li><span class="svc">Groq LLM</span><span class="prt">gpt-oss-120b</span></li>
+          <li><span class="svc">pfSense REST API</span><span class="prt">v2.4.3 · HTTP 80</span></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span><b>AeroSec</b> — five-zone airport IT/OT security lab</span>
+  <span>OACA internship deliverable</span>
+  <span class="fspacer"></span>
+  <span class="m">Oussama Hamada</span>
+  <span class="m">architecture reference</span>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,712 @@
+\documentclass[11pt,a4paper]{report}
+
+% ---------- encodage et polices ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+
+% ---------- mise en page ----------
+\usepackage[a4paper,top=2.8cm,bottom=2.6cm,left=2.6cm,right=2.6cm,headheight=15pt,headsep=16pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{microtype}
+
+% ---------- tableaux, graphiques, couleurs ----------
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage{pifont}
+\usepackage{textcomp}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+
+\frenchsetup{StandardLists=true}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}
+
+% ---------- couleurs ----------
+\definecolor{titleblue}{HTML}{15387C}
+\definecolor{rulec}{HTML}{15387C}
+\definecolor{headgrey}{HTML}{EEF1F5}
+\definecolor{codebg}{HTML}{F5F6F8}
+\definecolor{softgrey}{HTML}{6B7785}
+
+% ---------- légendes ----------
+\DeclareCaptionLabelSeparator{frcolon}{\nobreakspace:\space}
+\captionsetup{font=small,labelfont=bf,labelsep=frcolon,justification=centering}
+\captionsetup[table]{justification=raggedright,singlelinecheck=false}
+
+% ---------- titres de chapitres / sections ----------
+\titleformat{\chapter}[hang]{\normalfont\Huge\bfseries\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000}{\thechapter\hspace{14pt}}{0pt}{\Huge}[{\vspace{2pt}\color{rulec}\titlerule[1.1pt]}]
+\titlespacing*{\chapter}{0pt}{-8pt}{10pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{10pt}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{8pt}{}
+\titlespacing*{\section}{0pt}{14pt}{4pt}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+
+% ---------- en-têtes / pieds de page ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{AeroSec}}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[L]{\small\color{softgrey}Oussama Hamada --- Rapport de stage OACA}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[L]{\small\color{softgrey}Oussama Hamada --- Rapport de stage OACA}\fancyfoot[R]{\small\thepage}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.4pt}}
+
+% ---------- listings (code) ----------
+\lstset{
+  basicstyle=\footnotesize\ttfamily,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{softgrey},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=6pt,xrightmargin=6pt,
+  aboveskip=8pt,belowskip=8pt,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {ç}{{\c c}}1 {ô}{{\^o}}1 {î}{{\^i}}1 {û}{{\^u}}1
+}
+
+% ---------- types de colonnes ----------
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\hdr}[1]{\textbf{#1}}
+
+\hyphenpenalty=2000
+\tolerance=1200
+\setlength{\emergencystretch}{3em}
+
+\begin{document}
+
+% =====================================================================
+% PAGE DE GARDE
+% =====================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\noindent\makebox[0pt][l]{\raisebox{-1.1cm}[0pt][0pt]{\includegraphics[width=3.1cm]{tekup_logo.png}}}\hfill\makebox[0pt][r]{\raisebox{-1.7cm}[0pt][0pt]{\includegraphics[width=3.4cm]{oaca_logo.png}}}%
+\begin{center}
+{\large\textsc{République Tunisienne}}\\[6pt]
+{\normalsize Ministère de l'Enseignement Supérieur}\\
+{\normalsize et de la Recherche Scientifique}\\[8pt]
+{\normalsize École Supérieure Privée d'Ingénierie et de Technologie}\\[4pt]
+{\large\textbf{TEK-UP}}
+\end{center}
+
+\vspace{1.6cm}
+\begin{center}
+{\LARGE\textsc{Rapport de Stage d'Été}}\\[14pt]
+{\large Diplôme d'Ingénieur en Cybersécurité --- ING-5-SSIRF-D}\\[6pt]
+{\normalsize Organisme d'accueil : \textbf{OACA} --- Office de l'Aviation Civile et des Aéroports}\\[22pt]
+{\normalsize Réalisé par}\\[8pt]
+{\Large\textbf{Oussama HAMADA}}
+\end{center}
+
+\vspace{1.0cm}
+\noindent{\color{titleblue}\rule{\linewidth}{1.6pt}}\\[1.5pt]
+\noindent{\color{titleblue}\rule{\linewidth}{0.6pt}}
+\vspace{10pt}
+\begin{center}
+{\LARGE\bfseries AeroSec : un laboratoire de sécurité IT/OT}\\[6pt]
+{\LARGE\bfseries aéroportuaire segmenté avec un SOC autonome}
+\end{center}
+\vspace{8pt}
+\noindent{\color{titleblue}\rule{\linewidth}{0.6pt}}\\[1.5pt]
+\noindent{\color{titleblue}\rule{\linewidth}{1.6pt}}
+
+\vspace{1.0cm}
+\begin{center}
+\begin{tabular}{rl}
+Encadrant professionnel\,: & \textbf{M. Anis KHALIFA} \quad(OACA)\\[6pt]
+Période du stage\,: & du 1\textsuperscript{er} juillet au 15 août 2026\\
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+{\small\color{softgrey} Année universitaire 2025 --- 2026}
+\end{center}
+\end{titlepage}
+
+% =====================================================================
+% PAGES LIMINAIRES
+% =====================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% ---- Remerciements ----
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+\markboth{Remerciements}{}
+
+Je tiens à exprimer ma sincère gratitude à l'\textbf{Office de l'Aviation Civile et des Aéroports (OACA)} pour l'opportunité de réaliser ce stage au sein de sa Direction Centrale des Systèmes d'Information (DCSI), et tout particulièrement à mon encadrant professionnel, \textbf{M. Anis Khalifa}, pour ses conseils, sa confiance et son apport technique tout au long du projet.
+
+Mes remerciements vont également au corps enseignant de l'\textbf{Université TEK-UP} pour la formation qui a rendu ce travail possible, ainsi qu'aux équipes techniques de l'OACA, qui m'ont consacré de leur temps et fait partager leur connaissance du réseau et des systèmes de l'organisme.
+
+Enfin, je remercie toutes les personnes qui, de près ou de loin, ont contribué à l'aboutissement de ce stage et du projet AeroSec présenté dans ce rapport.
+
+% ---- Table des matières / figures / tableaux ----
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ---- Liste des abréviations ----
+\chapter*{Liste des abréviations}
+\addcontentsline{toc}{chapter}{Liste des abréviations}
+\markboth{Liste des abréviations}{}
+
+\renewcommand{\arraystretch}{1.12}
+\noindent\begin{longtable}{@{}p{2.8cm}@{\hspace{0.5cm}}L{\dimexpr\linewidth-3.4cm}@{}}
+\textbf{AD} & \emph{Active Directory} (annuaire d'entreprise Microsoft)\\
+\textbf{API} & \emph{Application Programming Interface} (interface de programmation applicative)\\
+\textbf{ATT\&CK} & \emph{Adversarial Tactics, Techniques, and Common Knowledge} (MITRE)\\
+\textbf{CNS} & Communication, Navigation et Surveillance\\
+\textbf{DCSI} & Direction Centrale des Systèmes d'Information (OACA)\\
+\textbf{DMZ} & \emph{DeMilitarized Zone} (zone démilitarisée)\\
+\textbf{FIM} & \emph{File Integrity Monitoring} (surveillance de l'intégrité des fichiers)\\
+\textbf{IDS} & \emph{Intrusion Detection System} (système de détection d'intrusion)\\
+\textbf{IOC} & \emph{Indicator of Compromise} (indicateur de compromission)\\
+\textbf{IT} & \emph{Information Technology} (technologies de l'information)\\
+\textbf{LLM} & \emph{Large Language Model} (grand modèle de langage)\\
+\textbf{MITRE} & Organisation à but non lucratif qui maintient la base de connaissances ATT\&CK\\
+\textbf{NIS2} & Directive européenne sur la sécurité des réseaux et des systèmes d'information (\emph{Network and Information Security Directive~2})\\
+\textbf{OACA} & Office de l'Aviation Civile et des Aéroports (Tunisie)\\
+\textbf{OACI} & Organisation de l'Aviation Civile Internationale\\
+\textbf{OSPF} & \emph{Open Shortest Path First} (protocole de routage)\\
+\textbf{OT} & \emph{Operational Technology} (technologies opérationnelles)\\
+\textbf{PtH} & \emph{Pass-the-Hash}\\
+\textbf{RCE} & \emph{Remote Code Execution} (exécution de code à distance)\\
+\textbf{SIA} & Service d'Information Aéronautique\\
+\textbf{SIEM} & \emph{Security Information and Event Management} (gestion des informations et des événements de sécurité)\\
+\textbf{SOAR} & \emph{Security Orchestration, Automation and Response} (orchestration, automatisation et réponse de sécurité)\\
+\textbf{SOC} & \emph{Security Operations Center} (centre des opérations de sécurité)\\
+\textbf{SQLi} & \emph{SQL Injection} (injection SQL)\\
+\textbf{VM} & \emph{Virtual Machine} (machine virtuelle)\\
+\textbf{WAN} & \emph{Wide Area Network} (réseau étendu)\\
+\end{longtable}
+\renewcommand{\arraystretch}{1.0}
+
+% =====================================================================
+% INTRODUCTION GÉNÉRALE
+% =====================================================================
+\cleardoublepage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\markboth{Introduction générale}{}
+
+\noindent\textbf{Contexte.}\quad L'aviation civile figure parmi les secteurs les plus sensibles de l'économie d'un pays en matière de sécurité. Les aéroports concentrent un grand nombre de voyageurs, des marchandises de grande valeur et des opérations critiques pour la sécurité ; ils reposent sur un riche tissu de technologies de l'information (IT) --- traitement des passagers, messagerie, intranet et services web --- entremêlé de technologies opérationnelles (OT) qui soutiennent la navigation aérienne et les systèmes de la plateforme aéroportuaire. À mesure que ces deux univers convergent, la surface d'attaque d'un aéroport s'élargit, et une intrusion réussie menace bien plus que les données : la continuité et la sûreté des opérations.
+
+\noindent\textbf{Problématique.}\quad Les régulateurs ont réagi en conséquence : la directive européenne NIS2 renforce les obligations de cybersécurité des opérateurs de services essentiels, dont le transport aérien, tandis que l'Annexe~17 de l'OACI traite de plus en plus les cybermenaces comme une composante à part entière de la sûreté de l'aviation. Répondre à ces attentes exige plus qu'une défense périmétrique : cela suppose un centre des opérations de sécurité (SOC) capable de détecter, de trier et de répondre aux attaques sur un réseau segmenté. Or une telle capacité ne peut pas s'acquérir sans risque sur des systèmes de production, et les outils de SOC commerciaux sont coûteux pour de simples expérimentations.
+
+\noindent\textbf{Projet.}\quad Ce rapport présente \textbf{AeroSec}, le projet réalisé lors d'un stage d'été à l'OACA. AeroSec est un laboratoire de sécurité de qualité professionnelle qui :
+\begin{itemize}[nosep,leftmargin=1.4em]
+  \item modélise un réseau d'entreprise de type aéroportuaire sous la forme de cinq zones de sécurité strictement segmentées ;
+  \item met en place un SOC open source complet --- SIEM, IDS réseau, gestion des incidents et SOAR --- sur du matériel standard ;
+  \item développe des règles de détection sur mesure, alignées sur le cadre MITRE ATT\&CK, aux niveaux réseau et hôte ;
+  \item exécute une campagne d'attaque réaliste en plusieurs étapes et vérifie la détection et le triage de bout en bout ;
+  \item automatise la réponse aux incidents, y compris l'enrichissement, l'évaluation assistée par machine et le blocage effectif du trafic malveillant.
+\end{itemize}
+L'ensemble est émulé dans GNS3 avec des machines virtuelles VMware sur un seul ordinateur portable ; la conception, alignée sur des référentiels reconnus (MITRE ATT\&CK, NIS2, Annexe~17 de l'OACI), vise des enseignements transposables à l'environnement de l'OACA.
+
+\noindent\textbf{Organisation du rapport.}\quad Le chapitre~1 présente l'organisme d'accueil, l'OACA, et pose la problématique traitée. Le chapitre~2 rappelle les concepts et les technologies nécessaires. Le chapitre~3 détaille l'architecture d'AeroSec. Le chapitre~4 décrit l'ingénierie de détection, le chapitre~5 la simulation d'attaque et la réponse du SOC, et le chapitre~6 les résultats et leur alignement avec les référentiels de sûreté de l'aviation. Une conclusion générale présente les perspectives ; les détails complémentaires figurent en annexes.
+
+% =====================================================================
+% CHAPITRE 1 : ORGANISME D'ACCUEIL
+% =====================================================================
+\chapter{Organisme d'accueil et contexte du stage}
+
+\section{Présentation de l'OACA}
+L'\textbf{Office de l'Aviation Civile et des Aéroports (OACA)} est un établissement public tunisien placé sous la tutelle du ministère du Transport, doté de la personnalité morale et de l'autonomie financière. Il a été créé le 3 juillet 1970 sous le nom d'\emph{Office des Ports Aériens de Tunisie} (OPAT) et a pris sa dénomination actuelle le 30 juin 1998 en vertu du décret n\textsuperscript{o}~98-1374.
+
+L'OACA remplit une double mission. En tant que prestataire national de services de la navigation aérienne, il assure le contrôle d'aérodrome et d'approche, les services de la circulation aérienne dans l'espace aérien tunisien, les services d'information aéronautique et la maintenance de l'infrastructure technique de la navigation aérienne. En tant qu'exploitant aéroportuaire, il gère, développe et exploite sept aéroports internationaux --- Tunis-Carthage, Djerba-Zarzis, Sfax-Thyna, Tozeur-Nefta, Tabarka-Aïn Draham, Gafsa-Ksar et Gabès-Matmata. Les aéroports de Monastir Habib Bourguiba et d'Enfidha-Hammamet sont, en revanche, exploités en concession par le groupe TAV et ne relèvent pas de l'exploitation directe de l'OACA.
+
+Ses domaines de compétence couvrent la gestion du trafic aérien ; les systèmes de communication, navigation et surveillance (CNS) ; les services d'information aéronautique (SIA) ; les systèmes de gestion de la sécurité ; la certification des aéroports ; et l'exploitation aéroportuaire. Le siège de l'OACA se trouve à l'aéroport de Tunis-Carthage. Cette étendue --- un même organisme assurant à la fois la navigation aérienne et plusieurs aéroports --- fait de l'OACA un exemple typique d'infrastructure IT/OT convergente et critique pour la sécurité, et le cadre naturel du projet AeroSec.
+
+\section{La DCSI et son organisation informatique}
+Les systèmes d'information de l'OACA relèvent de la \textbf{Direction Centrale des Systèmes d'Information (DCSI)}, l'une des directions centrales de l'organisme, au sein de laquelle ce stage a été effectué. La DCSI est organisée en quatre unités, comme le montre la figure~\ref{fig:org} :
+\begin{itemize}[nosep,leftmargin=1.4em]
+  \item \textbf{DERI} --- \emph{Équipements et Réseaux Informatiques} ;
+  \item \textbf{DIA} --- \emph{Informatique Aéroportuaire} (systèmes d'information propres aux aéroports) ;
+  \item \textbf{DIG} --- \emph{Informatique de Gestion} (systèmes d'information de gestion et d'administration) ;
+  \item \textbf{Formation et Qualité}.
+\end{itemize}
+L'unité DERI se subdivise elle-même en une \textbf{Division Équipements}, chargée du matériel des utilisateurs (postes de travail, imprimantes, scanners et consommables), et une \textbf{Division Réseaux Informatiques}, chargée des réseaux et des principaux services de collaboration et web --- le réseau de données lui-même, la plateforme de messagerie Exchange, l'intranet SharePoint et le site web public. C'est ce périmètre réseaux et services qu'AeroSec aborde le plus directement sous l'angle de la sécurité.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.96\linewidth]{img/diag1_org.png}
+\caption{Organisation informatique de l'OACA : la direction DCSI, ses quatre unités et les deux divisions de la DERI (redessiné à partir de l'organigramme interne de l'organisme).}
+\label{fig:org}
+\end{figure}
+
+\section{L'architecture réseau existante de l'OACA}
+L'OACA exploite un réseau d'entreprise hiérarchique classique, qui interconnecte les bâtiments de son siège, le site de Tunis-Carthage et les aéroports régionaux. La conception suit le modèle habituel à trois niveaux --- accès, distribution et cœur --- et l'étend sur un réseau étendu (WAN) afin de desservir des aéroports géographiquement dispersés. La figure~\ref{fig:net} résume cette architecture.
+
+Dans chaque bâtiment, les postes de travail des utilisateurs aboutissent à un \textbf{panneau de brassage RJ45} et se connectent à des \textbf{switchs d'accès} logés dans l'armoire de câblage locale (\emph{Armoire Info}). Ceux-ci remontent, via un \textbf{switch de distribution} et un \textbf{panneau de fibre optique}, vers la \textbf{salle informatique} centrale, où une armoire réseau (\emph{Armoire RX}) abrite le \textbf{switch cœur de réseau}, le \textbf{routeur} de bordure et la baie des \textbf{serveurs applicatifs}. Le switch cœur agrège les sites locaux --- les bâtiments du siège (\emph{Sièges}) et l'aéroport de Tunis-Carthage --- tandis que le routeur relie l'entreprise aux aéroports régionaux (Sfax, Gafsa et Gabès) à travers un réseau étendu \textbf{MPLS} fourni par Tunisie Télécom.
+
+Deux propriétés de cette topologie sont pertinentes sur le plan de la sécurité. D'abord, la connectivité est fortement centralisée : le site central concentre les serveurs ainsi que les liaisons inter-sites et WAN, ce qui en fait à la fois un atout stratégique et une cible de grande valeur. Ensuite, le réseau est géographiquement distribué sur un backbone MPLS partagé, de sorte qu'une compromission sur un site ouvre des chemins potentiels vers les autres. Ces deux constats justifient une segmentation forte et une supervision centralisée --- précisément les propriétés qu'AeroSec a été conçu pour explorer.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.96\linewidth]{img/diag2_net.png}
+\caption{Réseau d'entreprise de l'OACA : campus à trois niveaux (accès / distribution / cœur) avec serveurs centralisés, sites locaux agrégés au switch cœur et aéroports régionaux desservis par un WAN MPLS (redessiné à partir du schéma interne de l'organisme).}
+\label{fig:net}
+\end{figure}
+
+\section{Contexte du stage et problématique}
+Dans cet environnement, la DCSI doit défendre un réseau centralisé et géographiquement distribué face à un paysage de menaces qui vise désormais couramment les infrastructures de transport. Or la capacité de détection et de réponse ne peut pas être répétée sur des systèmes aéroportuaires en production, et l'acquisition d'outils de SOC commerciaux à des fins d'expérimentation est coûteuse. La question pratique abordée par le stage était donc la suivante : \emph{comment modéliser et défendre, de bout en bout, un réseau représentatif d'un aéroport avec des outils open source sur du matériel standard, de façon qu'il puisse être attaqué sans risque, qu'il soit assez riche pour être formateur et assez fidèle pour éclairer les opérations réelles\,?}
+
+AeroSec répond à cette question. Il reproduit les caractéristiques saillantes de l'architecture de l'OACA --- un cœur et des serveurs centralisés, plusieurs zones, une présence web publique et un domaine Windows --- dans un laboratoire fortement segmenté, et l'instrumente avec un SOC complet. La suite de ce rapport décrit la démarche suivie.
+
+% =====================================================================
+% CHAPITRE 2 : CONCEPTS ET TECHNOLOGIES
+% =====================================================================
+\chapter{Concepts et technologies}
+
+\section{Sécurité IT/OT aéroportuaire et infrastructures critiques}
+Les technologies de l'information (IT) traitent les données --- messagerie, web, bases de données, administration --- pour lesquelles la confidentialité et l'intégrité prédominent généralement. Les technologies opérationnelles (OT) pilotent des processus physiques et critiques pour la sécurité, pour lesquels la disponibilité et la sécurité passent en premier. Dans l'aviation, ces deux domaines partagent de plus en plus les réseaux et les données, si bien qu'une compromission IT peut engendrer un risque OT. La parade de référence est la \textbf{segmentation réseau} : diviser le parc en zones, avec des communications contrôlées et limitées au strict nécessaire entre elles, afin qu'une intrusion dans une zone ne puisse pas se propager librement vers une autre. AeroSec applique rigoureusement ce principe, avec cinq zones et une politique de refus par défaut entre elles.
+
+Deux cadres réglementaires encadrent ce travail. La directive européenne \textbf{NIS2} étend les obligations de cybersécurité et de notification des incidents aux opérateurs de services essentiels, dont le transport aérien fait explicitement partie, en mettant l'accent sur la gestion des risques, la détection et la réponse. L'\textbf{Annexe~17 de l'OACI} (Sûreté), associée aux orientations de l'OACI en matière de cybersécurité, impose aux États et aux opérateurs de protéger les systèmes aéronautiques critiques contre les cybermenaces. Les deux convergent vers exactement les capacités qu'AeroSec met en place : segmentation, supervision continue et processus de réponse aux incidents éprouvé.
+
+\section{Fondamentaux d'un SOC : SIEM, IDS, SOAR}
+Un centre des opérations de sécurité (SOC) associe des personnes, des processus et des technologies pour superviser et défendre un environnement. Ses principaux composants sont :
+\begin{itemize}[nosep,leftmargin=1.4em]
+  \item le \textbf{SIEM} (\emph{Security Information and Event Management}) --- centralise les journaux et la télémétrie, les normalise et leur applique des règles de détection pour lever des alertes. AeroSec utilise \textbf{Wazuh} ;
+  \item l'\textbf{IDS} (système de détection d'intrusion) --- inspecte le trafic réseau à la recherche de motifs malveillants. AeroSec utilise \textbf{Snort} sur le pare-feu périmétrique pfSense ;
+  \item la \textbf{gestion des incidents} --- transforme les alertes en cas suivis par les analystes. AeroSec utilise \textbf{TheHive}, avec \textbf{Cortex} pour l'enrichissement ;
+  \item le \textbf{SOAR} (\emph{Security Orchestration, Automation and Response}) --- automatise le triage et la réponse à travers les différents outils. AeroSec utilise \textbf{Shuffle}.
+\end{itemize}
+L'\textbf{ingénierie de détection} est la discipline qui consiste à écrire et à affiner les règles qui convertissent des événements bruts en alertes pertinentes et hiérarchisées --- l'activité au cœur du chapitre~4.
+
+\section{Référentiels : MITRE ATT\&CK, NIS2, Annexe~17 de l'OACI}
+Le cadre \textbf{MITRE ATT\&CK} est une base de connaissances publique des tactiques et techniques employées par les adversaires, chacune étant identifiée par un code (par exemple, T1190 --- \emph{Exploit Public-Facing Application}, c'est-à-dire l'exploitation d'une application accessible publiquement). Rattacher les détections à ATT\&CK offre un langage commun pour décrire la couverture et les lacunes, et chaque règle personnalisée d'AeroSec est étiquetée avec la technique qu'elle détecte. NIS2 et l'Annexe~17 de l'OACI fournissent les objectifs réglementaires au regard desquels les capacités du laboratoire sont évaluées au chapitre~6.
+
+\section{Outils}
+AeroSec est entièrement construit à partir de logiciels open source, émulé dans \textbf{GNS3} sur un hôte Windows, avec des machines virtuelles sous \textbf{VMware Workstation}. Le tableau~\ref{tab:tools} énumère les principaux composants et leurs rôles.
+
+\begin{table}[htbp]\centering
+\caption{Principaux outils et leurs rôles dans AeroSec.}
+\label{tab:tools}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\hdr{Composant} & \hdr{Version} & \hdr{Rôle}\\
+\midrule
+GNS3 & --- & Émulation réseau des routeurs, switchs et liaisons\\
+VMware Workstation & --- & Machines virtuelles pour les hôtes et les appliances\\
+VyOS & --- & Switch cœur de niveau~3, routage inter-zones et pare-feu de segmentation\\
+pfSense CE & 2.7.2 & Pare-feu périmétrique ; héberge l'IDS Snort\\
+Snort & 2.9.20 & Détection d'intrusion réseau (règles Emerging Threats)\\
+Wazuh & 4.9.2 & SIEM --- manager, indexeur et tableau de bord ; agents sur les terminaux\\
+Sysmon & 15.21 & Télémétrie des terminaux Windows sur le contrôleur de domaine\\
+TheHive & 5.2 & Gestion des incidents de sécurité\\
+Cortex & 3.1.7 & Enrichissement des observables / analyseurs\\
+Shuffle & --- & SOAR --- orchestration et réponse automatisée\\
+Windows Server & 2022 & Contrôleur de domaine Active Directory (\texttt{aerosec.local})\\
+Kali Linux & 2025.3 & Poste de l'attaquant (outils offensifs)\\
+Ubuntu Server & 22.04 & Portail web Flask vulnérable (DMZ)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+% CHAPITRE 3 : CONCEPTION ET ARCHITECTURE
+% =====================================================================
+\chapter{AeroSec --- Conception et architecture}
+
+\section{Objectifs et exigences}
+L'architecture devait être \emph{représentative} d'un réseau d'entreprise aéroportuaire (un cœur et des serveurs centralisés, une présence web publique, un domaine Windows et des niveaux de confiance distincts), \emph{fortement segmentée} (refus par défaut entre les zones, avec uniquement des flux explicitement justifiés), \emph{entièrement observable} (chaque événement pertinent pour la sécurité parvenant à un SIEM central) et \emph{reproductible} sur un seul ordinateur portable de 16~Go. Ces exigences ont orienté chacune des décisions ultérieures.
+
+\section{Environnement de laboratoire}
+La topologie est émulée dans GNS3 sur un hôte Windows, les terminaux et les appliances s'exécutant sous forme de machines virtuelles VMware. Les routeurs et le cœur de niveau~3 fonctionnent sous VyOS ; le périmètre est assuré par pfSense ; le SOC, le contrôleur de domaine, le portail vulnérable et l'attaquant sont des machines virtuelles dédiées. L'ensemble du laboratoire est autonome : l'accès Internet sortant est réservé à l'installation et aux API externes d'enrichissement utilisées par le pipeline SOAR. La figure~\ref{fig:stack} montre la pile de services du SOC exécutée sous forme de conteneurs Docker.
+
+\section{L'architecture segmentée en cinq zones}
+AeroSec divise le réseau en cinq zones de sécurité, chacune constituant un sous-réseau distinct, interconnectées par un switch cœur de niveau~3 VyOS (SW1) qui joue également le rôle de pare-feu de segmentation. Un backbone OSPF (routeurs R1 et R2) relie le périmètre au chemin restreint \emph{Airside}, et un pare-feu pfSense protège l'accès à l'environnement. La figure~\ref{fig:topo} présente la topologie ; les zones correspondent à l'architecture réelle de l'OACA de la manière suivante : la zone \emph{Admin} correspond au domaine Windows et aux systèmes de gestion ; la \emph{DMZ} à la présence web publique ; le \emph{SOC} à une enclave de supervision dédiée ; et \emph{Landside} / \emph{Airside} à la séparation, caractéristique des aéroports, entre la zone publique (côté ville) et la zone réservée aux opérations (côté piste).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.98\linewidth]{img/diag3_topo_fr.png}
+\caption{Topologie d'AeroSec en cinq zones : pare-feu périmétrique et IDS Snort, backbone OSPF et cœur de niveau~3 VyOS (SW1) imposant une segmentation en refus par défaut entre Landside, DMZ, Airside, Admin et SOC. Un miroir SPAN passif copie le trafic de la DMZ vers le SOC.}
+\label{fig:topo}
+\end{figure}
+
+\section{Plan d'adressage et inventaire des zones}
+Chaque zone est un réseau \texttt{/24} dédié, dont la passerelle est en \texttt{.1} sur SW1 ; l'hôte principal de chacune se trouve en \texttt{.100}. Le tableau~\ref{tab:zones} consigne le plan d'adressage et le rôle de chaque zone.
+
+\begin{table}[htbp]\centering
+\caption{Adressage et rôles des zones.}
+\label{tab:zones}
+\small
+\begin{tabularx}{\linewidth}{@{}l l l l X@{}}
+\toprule
+\hdr{Zone} & \hdr{Sous-réseau} & \hdr{Hôte} & \hdr{Adresse} & \hdr{Rôle}\\
+\midrule
+Landside & \texttt{10.10.10.0/24} & Kali Attaquant & \texttt{.100} & Zone publique / non fiable ; origine de l'attaque\\
+DMZ & \texttt{10.10.20.0/24} & Portail Flask & \texttt{.100} & Application web publique volontairement vulnérable\\
+Airside & \texttt{10.10.30.0/24} & Airside-PC & \texttt{.100} & Opérations restreintes (équivalent des systèmes critiques / OT)\\
+Admin & \texttt{10.10.40.0/24} & DC01 & \texttt{.100} & Contrôleur de domaine Active Directory\\
+SOC & \texttt{10.10.50.0/24} & Kali SOC & \texttt{.100} & Enclave de supervision : SIEM, incidents, SOAR\\
+Uplink & \texttt{10.10.0.0/30} & pfSense / R1 & \texttt{.10 / .2} & Interconnexion périmètre / backbone\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Politique de segmentation}
+SW1 applique une politique de transfert à états (\emph{stateful}) en refus par défaut. Seuls les flux du tableau~\ref{tab:rules} sont autorisés ; toute autre tentative inter-zones est rejetée. La politique traduit le principe du moindre privilège : la zone publique Landside ne peut atteindre que la DMZ ; la DMZ ne peut rien initier (de sorte qu'un serveur web compromis ne puisse pas servir de rebond) ; la zone Admin peut administrer la DMZ et Airside ; et le SOC peut joindre toutes les zones à des fins de gestion et de supervision. Le tableau~\ref{tab:matrix} donne la matrice de communication qui en résulte. La figure~\ref{fig:sw1} montre le jeu de règles actif sur SW1.
+
+\begin{table}[htbp]\centering
+\caption{Matrice de communication entre zones (sens d'initiation de la connexion). \ding{51}~= autorisé, \ding{55}~= refusé.}
+\label{tab:matrix}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l ccccc@{}}
+\toprule
+\textbf{de $\downarrow$ \ /\ vers $\rightarrow$} & \textbf{Landside} & \textbf{DMZ} & \textbf{Airside} & \textbf{Admin} & \textbf{SOC}\\
+\midrule
+Landside & --- & \ding{51} & \ding{55} & \ding{55} & \ding{55}\\
+DMZ & \ding{55} & --- & \ding{55} & \ding{55} & \ding{55}\\
+Airside & \ding{55} & \ding{55} & --- & \ding{55} & \ding{55}\\
+Admin & \ding{55} & \ding{51} & \ding{51} & --- & \ding{55}\\
+SOC & \ding{51} & \ding{51} & \ding{51} & \ding{51} & ---\\
+\bottomrule
+\end{tabular}
+\renewcommand{\arraystretch}{1.0}
+\end{table}
+
+\begin{table}[htbp]\centering
+\caption{Règles de transfert de SW1 (à états ; action par défaut : rejet).}
+\label{tab:rules}
+\begin{tabularx}{\linewidth}{@{}c l X@{}}
+\toprule
+\hdr{Règle} & \hdr{Flux} & \hdr{Objet}\\
+\midrule
+10 & Établi / associé & Trafic retour (suivi d'état)\\
+100 & SOC $\rightarrow$ tout & Supervision et gestion depuis le SOC\\
+150 & Admin $\rightarrow$ SOC \texttt{tcp 1514/1515} & Enrôlement et événements de l'agent Wazuh (DC01)\\
+160 & pfSense $\rightarrow$ SOC \texttt{udp 514} & Syslog Snort vers le SIEM\\
+170 & DMZ $\rightarrow$ SOC \texttt{tcp 1514/1515} & Événements de l'agent Wazuh (portail)\\
+200 & Admin $\rightarrow$ DMZ & Administration des services exposés\\
+210 & Admin $\rightarrow$ Airside & Administration des opérations restreintes\\
+300 & Landside $\rightarrow$ DMZ uniquement & Seul chemin ouvert à la zone publique\\
+rejet & tout le reste & Refus par défaut\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig01.png}}
+\caption{Le filtre de transfert en refus par défaut actif sur le switch cœur VyOS SW1, présentant les règles inter-zones numérotées du tableau~\ref{tab:rules}.}
+\label{fig:sw1}
+\end{figure}
+
+La segmentation est vérifiée depuis l'attaquant : la seule cible joignable depuis la zone Landside est le portail de la DMZ, tandis que les zones SOC, Admin et Airside sont inaccessibles. La figure~\ref{fig:allow} montre le chemin autorisé Landside~$\rightarrow$~DMZ renvoyant un code HTTP~200, et la figure~\ref{fig:deny} montre une tentative inter-zones vers la zone Admin rejetée.
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.90\linewidth]{img/fig03.png}}
+\caption{Chemin autorisé : l'attaquant situé dans la zone Landside atteint le portail de la DMZ (\texttt{10.10.20.100}) et reçoit un code HTTP~200.}
+\label{fig:allow}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.90\linewidth]{img/fig02.png}}
+\caption{Chemin refusé : une tentative depuis la DMZ vers la zone Admin (\texttt{10.10.40.100}) renvoie 100~\% de perte de paquets --- la politique de refus par défaut bloque le rebond.}
+\label{fig:deny}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig18.png}}
+\caption{La pile de services du SOC exécutée sous forme de conteneurs Docker sur la VM Kali SOC --- Wazuh, TheHive et Shuffle.}
+\label{fig:stack}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig05.png}}
+\caption{Les agents Wazuh : le contrôleur de domaine (DC01, agent~001) et le portail de la DMZ (dmz-portal, agent~002), tous deux actifs et connectés au manager.}
+\label{fig:agents}
+\end{figure}
+
+\paragraph{Conséquence de conception.} Comme le trafic Landside~$\rightarrow$~DMZ est routé directement par SW1 (règle~300) et ne traverse jamais pfSense, le pare-feu périmétrique ne peut pas bloquer une attaque contre le portail. Ce fait unique détermine la conception de la réponse au chapitre~5 : le blocage doit être appliqué au niveau de l'hôte, sur le portail de la DMZ lui-même.
+
+% =====================================================================
+% CHAPITRE 4 : INGÉNIERIE DE DÉTECTION
+% =====================================================================
+\chapter{Ingénierie de détection}
+
+\section{Pipeline de télémétrie}
+Tous les événements pertinents pour la sécurité convergent vers un manager Wazuh unique situé dans la zone SOC. Trois couches de capteurs l'alimentent, et une prise réseau passive préserve la visibilité complète des paquets de la DMZ :
+\begin{itemize}[nosep,leftmargin=1.4em]
+  \item \textbf{Terminal (Admin) :} Sysmon sur le contrôleur de domaine DC01 $\rightarrow$ agent Wazuh~001 $\rightarrow$ manager (via la règle~150 de SW1).
+  \item \textbf{Application (DMZ) :} journaux web du portail Flask et surveillance en temps réel de l'intégrité des fichiers (FIM) $\rightarrow$ agent Wazuh~002 $\rightarrow$ manager (via la règle~170).
+  \item \textbf{Réseau (périmètre) :} Snort sur pfSense $\rightarrow$ syslog $\rightarrow$ manager (via la règle~160).
+  \item \textbf{Prise passive :} SW1 reflète le trafic de la DMZ (SPAN) vers l'hôte SOC pour l'analyse au niveau des paquets.
+\end{itemize}
+Sur le manager, des décodeurs personnalisés analysent les formats Flask et Snort, et des règles personnalisées --- étiquetées avec des techniques MITRE ATT\&CK --- transforment les événements en alertes hiérarchisées. Toute alerte de niveau~10 ou supérieur déclenche le pipeline de réponse automatisée du chapitre~5. La figure~\ref{fig:overview} montre la vue d'ensemble de Wazuh avec la synthèse des agents et des sévérités, et la figure~\ref{fig:hunting} la vue \emph{Threat Hunting} avec les totaux d'alertes et la répartition MITRE.
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig04.png}}
+\caption{Tableau de bord d'ensemble de Wazuh : synthèse des agents, répartition des sévérités et modules de sécurité actifs (FIM, MITRE ATT\&CK, \emph{threat hunting}).}
+\label{fig:overview}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig07.png}}
+\caption{Tableau de bord \emph{Threat Hunting} de Wazuh : totaux d'alertes et dix principales techniques MITRE ATT\&CK observées.}
+\label{fig:hunting}
+\end{figure}
+
+\section{Détection au niveau réseau (Snort)}
+Snort sur pfSense inspecte le trafic à l'aide des catégories de règles Emerging Threats. Un petit ensemble de règles Wazuh décode la sortie de Snort et attribue des sévérités et des techniques ATT\&CK, de sorte que les détections réseau et hôte partagent un même tableau de bord. Le tableau~\ref{tab:snort} résume les règles de niveau réseau.
+
+\begin{table}[htbp]\centering
+\caption{Règles de détection réseau (événements Snort décodés dans Wazuh).}
+\label{tab:snort}
+\begin{tabularx}{\linewidth}{@{}c c X l@{}}
+\toprule
+\hdr{Règle} & \hdr{Niveau} & \hdr{Déclencheur} & \hdr{MITRE}\\
+\midrule
+100100 & 3 & Tout événement Snort décodé (référence de base) & ---\\
+100110 & 12 & \texttt{ET SCAN} --- balayage réseau & T1046\\
+100111 & 13 & \texttt{ET EXPLOIT} & T1190\\
+100112 & 13 & \texttt{ET TROJAN / ET MALWARE} & T1071\\
+100101--103 & 5--12 & Règles de repli selon la priorité Snort & ---\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Détection au niveau hôte (Wazuh)}
+Les détections les plus riches proviennent de l'agent Wazuh du portail de la DMZ, qui analyse les journaux Flask/Werkzeug et surveille le système de fichiers. Les décodeurs web par défaut ciblant Apache et nginx, un décodeur personnalisé a été écrit pour les journaux Python du portail. La surveillance de l'intégrité des fichiers fonctionne en temps réel sur le répertoire de dépôt de fichiers --- le chemin que viserait un web shell. Le tableau~\ref{tab:wazuh} énumère les règles de niveau hôte ; celles marquées \og attaque réelle \fg{} ont été exercées durant la campagne d'attaque du chapitre~5. Les figures~\ref{fig:mitred} et~\ref{fig:mitree} présentent la vue MITRE ATT\&CK consolidée, où chaque détection est rattachée à une tactique et à une technique.
+
+\begin{table}[htbp]\centering
+\caption{Règles de détection au niveau hôte (Wazuh sur le portail de la DMZ).}
+\label{tab:wazuh}
+\begin{tabularx}{\linewidth}{@{}c c X l l@{}}
+\toprule
+\hdr{Règle} & \hdr{Niveau} & \hdr{Déclencheur} & \hdr{MITRE} & \hdr{Statut}\\
+\midrule
+100200 & 3 & Événement de base du portail (bruit de reconnaissance) & --- & attaque réelle\\
+100210 & 12 & Motifs d'injection SQL dans l'URL & T1190 & attaque réelle\\
+100220 & 14 & Exécutable déposé dans \texttt{uploads/} (FIM) & T1505.003 & attaque réelle\\
+100221 & 13 & Code applicatif / modèles modifiés (FIM) & T1554 & en attente\\
+100230 & 10 & HTTP 401 sur \texttt{/admin/login} & T1110 & attaque réelle\\
+100240 & 10 & HTTP 500 sur \texttt{/flights/search} & T1190 & logtest\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig13.png}}
+\caption{Tableau de bord MITRE ATT\&CK de Wazuh : principales tactiques, attaques par technique et techniques ventilées par agent.}
+\label{fig:mitred}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig14.png}}
+\caption{Tableau des événements MITRE ATT\&CK : chaque événement est rattaché à sa tactique et à sa technique (injection SQL $\rightarrow$ Accès initial / T1190 ; échec de connexion administrateur $\rightarrow$ Accès aux identifiants / T1110).}
+\label{fig:mitree}
+\end{figure}
+
+% =====================================================================
+% CHAPITRE 5 : ATTAQUE ET RÉPONSE
+% =====================================================================
+\chapter{Simulation d'attaque et réponse du SOC}
+
+\section{Phase d'attaque~1 --- la chaîne d'attaque}
+Pour valider le SOC de bout en bout, une campagne d'attaque réaliste a été lancée depuis le poste Kali de la zone Landside contre le portail de la DMZ --- le seul chemin que la politique de segmentation autorise depuis la zone publique. La phase~1 a suivi une chaîne d'attaque classique visant une application web.
+
+\paragraph{A1 --- Reconnaissance.} Découverte des ports et des services du portail, en sondant le service web exposé et ses points d'accès (figure~\ref{fig:nmap}).
+
+\paragraph{A2 --- Exfiltration par injection SQL.} Une injection SQL manuelle de type UNION contre le point d'accès de recherche de vols a permis d'extraire la table des utilisateurs : 5 noms d'utilisateur sur 5 et 5 empreintes (\emph{hashes}) de mots de passe bcrypt sur 5, ainsi que des échantillons de références de réservation et de numéros de passeport --- ce qui illustre l'impact, en termes de fuite de données, d'une requête non paramétrée (figure~\ref{fig:sqli}).
+
+\paragraph{A3 --- Compromission des identifiants.} Le cassage hors ligne des empreintes exfiltrées (John the Ripper, bcrypt) a permis de retrouver en neuf secondes environ l'identifiant administrateur faible \texttt{admin:admin123} ; les quatre mots de passe aléatoires de 16 caractères ont résisté au dictionnaire --- ce qui démontre qu'un seul mot de passe faible compromet l'ensemble (figure~\ref{fig:john}). Une attaque par force brute en ligne contre \texttt{/admin/login} a ensuite sollicité le point d'authentification.
+
+\paragraph{A4 / A5 --- Web shell et exécution de code à distance (prévus).} Le dépôt authentifié d'un web shell et l'exécution de code à distance ont été planifiés pour une seconde phase (chapitre~6) ; le cookie de session nécessaire pour les amorcer avait déjà été capturé.
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.95\linewidth]{img/fig08.png}}
+\caption{A1 --- reconnaissance : balayage des ports et des services du portail de la DMZ depuis l'attaquant.}
+\label{fig:nmap}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.95\linewidth]{img/fig09.png}}
+\caption{A2 --- injection SQL : la requête de type UNION exfiltre les cinq empreintes de mots de passe bcrypt de la table des utilisateurs.}
+\label{fig:sqli}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.95\linewidth]{img/fig11.png}}
+\caption{A3 --- compromission des identifiants : John the Ripper casse le mot de passe faible de \texttt{admin} tandis que les mots de passe aléatoires résistent.}
+\label{fig:john}
+\end{figure}
+
+\section{Détection et triage de niveau~1}
+La campagne a été détectée de bout en bout. Sur la fenêtre d'attaque, le SIEM a collecté \textbf{15\,156 alertes}, que le triage de niveau~1 a transformées en une image claire de la chaîne d'attaque : l'écrasante majorité correspondait à du bruit de reconnaissance de faible sévérité, tandis qu'un petit nombre d'alertes de forte sévérité identifiait précisément l'activité d'injection et de force brute. Le tableau~\ref{tab:score} résume le bilan ; les figures~\ref{fig:detsqli} et~\ref{fig:detbf} montrent les détections d'injection SQL et de force brute dans Wazuh.
+
+\begin{table}[htbp]\centering
+\caption{Bilan de détection de la phase d'attaque~1.}
+\label{tab:score}
+\begin{tabularx}{\linewidth}{@{}X l c l@{}}
+\toprule
+\hdr{Signal} & \hdr{Règle} & \hdr{Nombre} & \hdr{Technique}\\
+\midrule
+Reconnaissance / bruit de référence & 100200 & 15\,081 & ---\\
+Injection SQL & 100210 & 23 & T1190\\
+Force brute & 100230 & 52 & T1110\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le rapport signal/bruit est en soi un enseignement : un triage efficace ne consiste pas à voir tous les événements, mais à faire ressortir les quelques-uns qui comptent. Les règles de forte sévérité étiquetées MITRE ont fait exactement cela, en isolant 75 alertes exploitables parmi plus de quinze mille.
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig10.png}}
+\caption{Détection de l'injection SQL dans Wazuh --- règle~100210, niveau~12, technique T1190, agent \texttt{dmz-portal}.}
+\label{fig:detsqli}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig12.png}}
+\caption{Détection de la force brute --- règle~100230, niveau~10, \og Failed admin login from 10.10.10.100 \fg{} (T1110).}
+\label{fig:detbf}
+\end{figure}
+
+\section{Gestion des incidents avec TheHive}
+Les alertes de forte sévérité sont promues automatiquement dans TheHive sous forme de cas suivis. Une petite intégration sur le manager Wazuh envoie à TheHive chaque alerte de niveau~10 ou supérieur, en associant la sévérité Wazuh à la sévérité du cas et en utilisant une référence source pour éviter les doublons. Pendant les tests, la règle d'injection SQL (niveau~12 $\rightarrow$ élevée) et celle de force brute (niveau~10 $\rightarrow$ moyenne) ont correctement créé et dédupliqué les alertes (figure~\ref{fig:thehive}). Cortex est déployé pour l'enrichissement des observables ; dans cet environnement, ses analyseurs sont répertoriés mais leur exécution est différée, l'enrichissement étant donc réalisé directement au sein du pipeline SOAR.
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig15.png}}
+\caption{TheHive : alertes créées automatiquement à partir des détections Wazuh, portant l'identifiant de la règle, la technique MITRE (T1190), l'agent source et la sévérité élevée.}
+\label{fig:thehive}
+\end{figure}
+
+\section{Réponse automatisée : le pipeline SOAR}
+La même intégration transmet aussi les alertes éligibles à un workflow Shuffle, \texttt{AeroSec-Alert-Triage-v1} (figure~\ref{fig:wf}), qui réalise l'enrichissement, l'évaluation assistée par machine et une réponse encadrée. Les étapes sont les suivantes :
+\begin{enumerate}[nosep,leftmargin=1.6em]
+  \item \textbf{Extraction et enrichissement.} Le workflow extrait l'adresse IP source et interroge AbuseIPDB pour en obtenir la réputation (figure~\ref{fig:enrich}).
+  \item \textbf{Triage assisté par machine.} Un grand modèle de langage (Groq, \texttt{openai/gpt-oss-120b}) évalue l'alerte et renvoie un verdict structuré : une recommandation (bloquer / surveiller / écarter), une valeur de confiance et un score de risque.
+  \item \textbf{Décision encadrée.} Une logique de décision combine les signaux sous des garde-fous : un interrupteur d'arrêt d'urgence global (\emph{kill-switch}), une règle RFC1918 qui ne bloque jamais les adresses de gestion internes (avec une exception pour la plage de l'attaquant du laboratoire), une règle de priorité au renseignement sur les menaces, et un seuil de confiance appliqué au verdict du modèle.
+  \item \textbf{Application.} En cas de décision de blocage, le workflow met à jour un alias pfSense via l'API REST du pare-feu, à titre d'enregistrement central, et surtout déclenche une réponse active Wazuh qui applique une règle \texttt{iptables} de type \texttt{DROP} \emph{sur le portail de la DMZ lui-même} --- l'endroit où le trafic d'attaque arrive réellement. Le cas TheHive est étiqueté \texttt{SOAR:blocked} ou \texttt{SOAR:monitored} en conséquence.
+\end{enumerate}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig06.png}}
+\caption{Le workflow SOAR Shuffle \texttt{AeroSec-Alert-Triage-v1} : déclencheur webhook, extraction de l'IP source, enrichissement et action de réponse encadrée.}
+\label{fig:wf}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig16.png}}
+\caption{Une exécution Shuffle terminée : la charge utile de l'alerte entrante (IP source \texttt{10.10.10.100}, règle~100210, niveau~12, agent \texttt{dmz-portal}) pilote le triage et la réponse.}
+\label{fig:exec}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig17.png}}
+\caption{Au sein du workflow : extraction de l'IP source suivie de l'enrichissement de réputation AbuseIPDB, qui alimente la logique de décision.}
+\label{fig:enrich}
+\end{figure}
+
+\paragraph{Blocage vérifié en conditions réelles.} Lors d'un test de bout en bout, une injection SQL provenant de l'attaquant du laboratoire (\texttt{10.10.10.100}) a produit un verdict de blocage (\emph{block}) du LLM avec une confiance de \textbf{0,95} ; l'alias pfSense a été mis à jour, l'application au niveau de l'hôte a rejeté le trafic de l'attaquant, et le cas TheHive a été étiqueté \texttt{SOAR:blocked}. L'adresse du SOC lui-même (\texttt{10.10.50.100}) a été correctement protégée par le garde-fou RFC1918 et n'a jamais été bloquée. La boucle est ainsi bouclée : une attaque est détectée, enrichie, évaluée, tranchée et neutralisée sans intervention humaine, tandis que les garde-fous empêchent l'automatisation de nuire aux systèmes légitimes.
+
+% =====================================================================
+% CHAPITRE 6 : RÉSULTATS ET ÉVALUATION
+% =====================================================================
+\chapter{Résultats et évaluation}
+
+\section{Synthèse des réalisations}
+AeroSec fournit un modèle de SOC aéroportuaire complet et fonctionnel. Un réseau segmenté en cinq zones, avec application du refus par défaut, a été construit et vérifié ; un SOC open source complet a été déployé sur un seul ordinateur portable ; des règles de détection personnalisées ont été développées aux niveaux réseau et hôte et rattachées à MITRE ATT\&CK ; une attaque réaliste en plusieurs étapes a été exécutée et détectée de bout en bout ; enfin, un pipeline de réponse automatisé, assisté par un LLM, a produit un blocage automatique, vérifié et sûr, du trafic malveillant. Chaque élément est reproductible et documenté.
+
+\section{Alignement avec les référentiels}
+Les capacités répondent directement aux objectifs des référentiels présentés au chapitre~2, comme le résume le tableau~\ref{tab:align}.
+
+\begin{table}[htbp]\centering
+\caption{Alignement des capacités d'AeroSec avec les référentiels de sécurité.}
+\label{tab:align}
+\begin{tabularx}{\linewidth}{@{}X X@{}}
+\toprule
+\hdr{Capacité d'AeroSec} & \hdr{Objectif du référentiel}\\
+\midrule
+Segmentation en cinq zones avec refus par défaut (séparation IT/OT) & NIS2 : gestion des risques ; Annexe~17 de l'OACI : protection des systèmes critiques\\
+Supervision centralisée et détection étiquetée MITRE & NIS2 : détection ; couverture des techniques ATT\&CK\\
+Gestion des cas, triage et réponse automatisés & NIS2 : gestion des incidents et réponse\\
+Validation d'attaque de bout en bout et collecte de preuves & NIS2 : tests et assurance ; évaluation de sûreté de l'OACI\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Limites}
+Le laboratoire est une émulation sur du matériel contraint ; le débit et l'échelle ne sont donc pas représentatifs d'un environnement de production. L'exécution des analyseurs Cortex est différée en raison d'une limitation liée à l'imbrication de conteneurs, l'enrichissement étant réalisé à la place dans la couche SOAR. Le triage assisté par machine dépend d'un service LLM externe et de la qualité du \emph{prompt} ; ses verdicts sont encadrés par des garde-fous précisément parce que de tels composants ne doivent pas être crus aveuglément. Enfin, la phase d'attaque~2 (web shell et exécution de code à distance, ainsi qu'un rebond bloqué vers Airside) reste à exécuter, comme exposé ci-après.
+
+% =====================================================================
+% CONCLUSION GÉNÉRALE
+% =====================================================================
+\chapter*{Conclusion générale et perspectives}
+\addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+\markboth{Conclusion générale et perspectives}{}
+
+Ce stage a produit AeroSec, un laboratoire de sécurité IT/OT aéroportuaire de qualité professionnelle, qui reproduit les caractéristiques saillantes du réseau de l'OACA et le défend à l'aide d'un SOC open source complet. Le projet illustre l'ensemble du cycle défensif --- segmentation, ingénierie de détection, simulation d'attaque, triage et réponse automatisée --- sur du matériel standard, et le valide par une véritable attaque de bout en bout, détectée puis neutralisée automatiquement. Au-delà de ses résultats techniques, ce travail montre comment un organisme tel que l'OACA pourrait mettre en place et répéter une véritable capacité de détection et de réponse, alignée sur NIS2 et sur l'Annexe~17 de l'OACI.
+
+Plusieurs prolongements s'imposent naturellement :
+\begin{itemize}[nosep,leftmargin=1.4em]
+  \item \textbf{Phase d'attaque~2} --- dépôt authentifié d'un web shell et exécution de code à distance contre le portail, suivis d'une tentative de rebond vers la zone Airside (bloquée par la segmentation), exerçant les règles 100220 et 100221.
+  \item \textbf{Scénario Pass-the-Hash} --- test de mouvement latéral contre le domaine Active Directory, avec une détection fondée sur Sysmon sur DC01.
+  \item \textbf{Maturité de l'enrichissement} --- rétablissement de l'exécution des analyseurs Cortex et ajout de nouvelles sources de renseignement sur les menaces.
+  \item \textbf{Infrastructure as code} --- automatisation du déploiement du laboratoire pour en garantir la répétabilité et l'usage pédagogique.
+  \item \textbf{Vers la production} --- passage à l'échelle des règles de détection et des \emph{playbooks} SOAR, en vue d'une évaluation sur un sous-ensemble représentatif du parc réel de l'OACA.
+\end{itemize}
+
+% =====================================================================
+% ANNEXES
+% =====================================================================
+\appendix
+\chapter{Logique de décision du SOAR}
+La décision de réponse est évaluée dans l'ordre suivant ; la première règle applicable détermine le résultat, et les garde-fous prévalent sur la recommandation du modèle.
+
+\begin{lstlisting}
+if kill_switch_enabled:              action = MONITOR     # interrupteur global
+elif src_ip in RFC1918 and src_ip not in LAB_ATTACKER_RANGE:
+                                     action = MONITOR     # jamais de blocage interne
+elif threat_intel.is_malicious(src_ip):
+                                     action = BLOCK       # priorité au renseignement
+elif llm.recommendation == "block" and llm.confidence >= THRESHOLD:
+                                     action = BLOCK       # décision du modèle, sous seuil
+else:                                action = MONITOR
+
+if action == BLOCK:
+    pfsense.add_to_alias("SOAR_blocked_ips", src_ip)            # enregistrement central
+    wazuh.active_response("firewall-drop", agent="002", ip=src_ip)  # application sur l'hôte
+    thehive.tag(alert, "SOAR:blocked")
+else:
+    thehive.tag(alert, "SOAR:monitored")
+\end{lstlisting}
+
+\chapter{Versions des logiciels}
+pfSense CE 2.7.2 ; Snort 2.9.20 ; Wazuh 4.9.2 (manager, indexeur, tableau de bord, agents) ; Sysmon 15.21 ; TheHive 5.2 avec Cassandra 4.1 et Elasticsearch 7.17.28 ; Cortex 3.1.7 ; Shuffle (frontend, backend, orborus, OpenSearch 2.14.0) ; Windows Server 2022 ; Kali Linux 2025.3 ; Ubuntu Server 22.04. Services externes utilisés par le pipeline SOAR : AbuseIPDB, Groq (\texttt{openai/gpt-oss-120b}) et l'API REST de pfSense.
+
+% =====================================================================
+% RÉFÉRENCES
+% =====================================================================
+\chapter*{Références}
+\addcontentsline{toc}{chapter}{Références}
+\markboth{Références}{}
+\begin{enumerate}[leftmargin=2em]
+  \item Office de l'Aviation Civile et des Aéroports --- site officiel, \url{https://www.oaca.nat.tn}.
+  \item \og Tunisian Civil Aviation and Airports Authority \fg{}, Wikipédia.
+  \item OACA, \og Présentation \fg{} (décret n\textsuperscript{o}~98-1374 du 30 juin 1998 ; loi n\textsuperscript{o}~70-30 du 3 juillet 1970).
+  \item MITRE ATT\&CK\textsuperscript{\textregistered} --- Enterprise Matrix, \url{https://attack.mitre.org}.
+  \item Directive (UE) 2022/2555 (NIS2), Journal officiel de l'Union européenne.
+  \item OACI, Annexe~17 à la Convention relative à l'aviation civile internationale --- Sûreté ; et orientations de l'OACI en matière de cybersécurité.
+  \item Documentation Wazuh, \url{https://documentation.wazuh.com}.
+  \item Snort et jeu de règles Emerging Threats, \url{https://www.snort.org}.
+  \item Documentation pfSense, Netgate, \url{https://docs.netgate.com}.
+  \item StrangeBee --- documentation de TheHive et de Cortex, \url{https://docs.strangebee.com}.
+  \item Shuffle --- SOAR open source, \url{https://shuffler.io}.
+  \item GNS3 --- émulation réseau, \url{https://www.gns3.com}.
+\end{enumerate}
+
+\end{document}

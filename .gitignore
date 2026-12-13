@@ -1,0 +1,9 @@
+# LaTeX build output
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.out
+report/aerosec.pdf
+report/aerosec_fr.pdf

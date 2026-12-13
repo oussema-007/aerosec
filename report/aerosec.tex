@@ -1,0 +1,713 @@
+\documentclass[11pt,a4paper]{report}
+
+% ---------- encoding & fonts ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+
+% ---------- layout ----------
+\usepackage[a4paper,top=2.8cm,bottom=2.6cm,left=2.6cm,right=2.6cm,headheight=15pt,headsep=16pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{microtype}
+
+% ---------- tables, graphics, color ----------
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage{pifont}
+\usepackage{textcomp}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+
+% ---------- colors ----------
+\definecolor{titleblue}{HTML}{15387C}
+\definecolor{rulec}{HTML}{15387C}
+\definecolor{headgrey}{HTML}{EEF1F5}
+\definecolor{codebg}{HTML}{F5F6F8}
+\definecolor{softgrey}{HTML}{6B7785}
+
+% ---------- captions ----------
+\captionsetup{font=small,labelfont=bf,labelsep=colon,justification=centering}
+\captionsetup[table]{justification=raggedright,singlelinecheck=false}
+
+% ---------- chapter / section styling (clean, near-top, numbered) ----------
+\titleformat{\chapter}[hang]{\normalfont\Huge\bfseries}{\thechapter\hspace{14pt}}{0pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-8pt}{10pt}
+\titleformat{\chapter}[hang]{\normalfont\Huge\bfseries\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000}{\thechapter\hspace{14pt}}{0pt}{\Huge}[{\vspace{2pt}\color{rulec}\titlerule[1.1pt]}]
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{10pt}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{8pt}{}
+\titlespacing*{\section}{0pt}{14pt}{4pt}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+
+% ---------- headers / footers ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{AeroSec}}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[L]{\small\color{softgrey}Oussama Hamada --- OACA Internship Report}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[L]{\small\color{softgrey}Oussama Hamada --- OACA Internship Report}\fancyfoot[R]{\small\thepage}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.4pt}}
+
+% ---------- listings ----------
+\lstset{
+  basicstyle=\footnotesize\ttfamily,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{softgrey},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=6pt,xrightmargin=6pt,
+  aboveskip=8pt,belowskip=8pt
+}
+
+% ---------- figure helper ----------
+\newcommand{\shot}[3]{%
+  \begin{figure}[htbp]\centering
+  \fbox{\includegraphics[width=#2\linewidth]{#1}}
+  \caption{#3}\end{figure}}
+
+% ---------- table column types ----------
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\hdr}[1]{\textbf{#1}}
+
+\hyphenpenalty=2000
+\tolerance=1200
+\setlength{\emergencystretch}{3em}
+
+\begin{document}
+
+% =====================================================================
+% COVER
+% =====================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\noindent\makebox[0pt][l]{\raisebox{-1.1cm}[0pt][0pt]{\includegraphics[width=3.1cm]{tekup_logo.png}}}\hfill\makebox[0pt][r]{\raisebox{-1.7cm}[0pt][0pt]{\includegraphics[width=3.4cm]{oaca_logo.png}}}%
+\begin{center}
+{\large\textsc{République Tunisienne}}\\[6pt]
+{\normalsize Ministère de l'Enseignement Supérieur}\\
+{\normalsize et de la Recherche Scientifique}\\[8pt]
+{\normalsize École Supérieure Privée d'Ingénierie et de Technologie}\\[4pt]
+{\large\textbf{TEK-UP}}
+\end{center}
+
+\vspace{1.6cm}
+\begin{center}
+{\LARGE\textsc{Summer Internship Report}}\\[14pt]
+{\large Engineering Degree in Cybersecurity --- ING-5-SSIRF-D}\\[6pt]
+{\normalsize Host organization: \textbf{OACA} --- Office de l'Aviation Civile et des Aéroports}\\[22pt]
+{\normalsize Prepared by}\\[8pt]
+{\Large\textbf{Oussama HAMADA}}
+\end{center}
+
+\vspace{1.0cm}
+\noindent{\color{titleblue}\rule{\linewidth}{1.6pt}}\\[1.5pt]
+\noindent{\color{titleblue}\rule{\linewidth}{0.6pt}}
+\vspace{10pt}
+\begin{center}
+{\LARGE\bfseries AeroSec: A Segmented Airport IT/OT}\\[6pt]
+{\LARGE\bfseries Security Laboratory with an Autonomous SOC}
+\end{center}
+\vspace{8pt}
+\noindent{\color{titleblue}\rule{\linewidth}{0.6pt}}\\[1.5pt]
+\noindent{\color{titleblue}\rule{\linewidth}{1.6pt}}
+
+\vspace{1.0cm}
+\begin{center}
+\begin{tabular}{rl}
+Company supervisor: & \textbf{Mr. Anis KHALIFA} \quad(OACA)\\[6pt]
+Internship period: & 1\textsuperscript{st} July --- 15\textsuperscript{th} August 2026\\
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+{\small\color{softgrey} Academic Year 2025 --- 2026}
+\end{center}
+\end{titlepage}
+
+% =====================================================================
+% FRONT MATTER
+% =====================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% ---- Acknowledgements ----
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+\markboth{Acknowledgements}{}
+
+I would like to express my sincere gratitude to the \textbf{Office de l'Aviation Civile et des Aéroports (OACA)} for the opportunity to carry out this internship within its Information Systems directorate (DCSI), and in particular to my company supervisor \textbf{Mr. Anis Khalifa} for the guidance, trust and technical insight he extended throughout the project.
+
+My thanks also go to the faculty of \textbf{TEK-UP University} for the training that made this work possible, and to the OACA technical teams who shared their time and their knowledge of the organization's network and systems.
+
+Finally, I am grateful to everyone who, directly or indirectly, contributed to the completion of this internship and of the AeroSec project presented in this report.
+
+% ---- Table of contents / figures / tables ----
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ---- List of abbreviations ----
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\markboth{List of Abbreviations}{}
+
+\renewcommand{\arraystretch}{1.3}
+\noindent\begin{longtable}{@{}p{2.8cm}@{\hspace{0.5cm}}L{\dimexpr\linewidth-3.4cm}@{}}
+\textbf{AD} & Active Directory\\
+\textbf{AIS} & Aeronautical Information Services\\
+\textbf{API} & Application Programming Interface\\
+\textbf{ATT\&CK} & Adversarial Tactics, Techniques, and Common Knowledge (MITRE)\\
+\textbf{CNS} & Communication, Navigation and Surveillance\\
+\textbf{DCSI} & Direction Centrale des Systèmes d'Information (OACA)\\
+\textbf{DMZ} & Demilitarized Zone\\
+\textbf{FIM} & File Integrity Monitoring\\
+\textbf{ICAO} & International Civil Aviation Organization\\
+\textbf{IDS} & Intrusion Detection System\\
+\textbf{IOC} & Indicator of Compromise\\
+\textbf{IT} & Information Technology\\
+\textbf{LLM} & Large Language Model\\
+\textbf{MITRE} & Non-profit maintaining the ATT\&CK knowledge base\\
+\textbf{NIS2} & Network and Information Security Directive 2 (EU)\\
+\textbf{OACA} & Office de l'Aviation Civile et des Aéroports\\
+\textbf{OSPF} & Open Shortest Path First (routing protocol)\\
+\textbf{OT} & Operational Technology\\
+\textbf{PtH} & Pass-the-Hash\\
+\textbf{RCE} & Remote Code Execution\\
+\textbf{SIEM} & Security Information and Event Management\\
+\textbf{SOAR} & Security Orchestration, Automation and Response\\
+\textbf{SOC} & Security Operations Centre\\
+\textbf{SQLi} & SQL Injection\\
+\textbf{VM} & Virtual Machine\\
+\textbf{WAN} & Wide Area Network\\
+\end{longtable}
+\renewcommand{\arraystretch}{1.0}
+
+% =====================================================================
+% GENERAL INTRODUCTION
+% =====================================================================
+\cleardoublepage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\chapter*{General Introduction}
+\addcontentsline{toc}{chapter}{General Introduction}
+\markboth{General Introduction}{}
+
+\noindent\textbf{Context.}\quad Civil aviation is among the most security-sensitive sectors of any national economy. Airports concentrate large numbers of travellers, high-value cargo and safety-critical operations, and they depend on a dense fabric of information technology (IT) --- passenger processing, messaging, intranet and web services --- interwoven with operational technology (OT) that supports air navigation and airfield systems. As these two worlds converge, the digital attack surface of an airport grows, and the consequences of a successful intrusion extend well beyond data loss to the continuity and safety of operations.
+
+\noindent\textbf{Problem.}\quad Regulators have responded accordingly: the European NIS2 directive raises cybersecurity obligations for operators of essential services, including air transport, while ICAO Annex 17 increasingly treats cyber threats as an integral part of aviation security. Meeting these expectations requires more than perimeter defence --- it demands a Security Operations Centre (SOC) able to detect, triage and respond to attacks across a segmented network. Yet such a capability cannot be learned safely on production systems, and commercial SOC tooling is costly to acquire merely for experimentation.
+
+\noindent\textbf{Project.}\quad This report presents \textbf{AeroSec}, the project carried out during a summer internship at OACA. AeroSec is a portfolio-grade security laboratory that:
+\begin{itemize}[nosep,leftmargin=1.4em]
+  \item models an airport-style enterprise network as five strictly segmented security zones;
+  \item stands up a complete, open-source SOC --- SIEM, network IDS, case management and SOAR --- on commodity hardware;
+  \item engineers custom detection content mapped to the MITRE ATT\&CK framework at both the network and host layers;
+  \item executes a realistic, multi-stage attack campaign and verifies end-to-end detection and triage;
+  \item automates incident response, including enrichment, machine-assisted assessment and the actual blocking of malicious traffic.
+\end{itemize}
+Everything is emulated in GNS3 with VMware virtual machines on a single laptop, and the design is aligned with recognised frameworks (MITRE ATT\&CK, NIS2, ICAO Annex 17) so that the lessons transfer to OACA's operational environment.
+
+\noindent\textbf{Report outline.}\quad Chapter~1 presents the host organization, OACA, its IT directorate and existing network, and states the problem addressed. Chapter~2 reviews the necessary background and technologies. Chapter~3 details the AeroSec architecture and relates it to OACA's real network. Chapter~4 describes the detection engineering, Chapter~5 the attack simulation and SOC response, and Chapter~6 the results and their alignment with aviation-security frameworks. A general conclusion sets out future work, and supporting detail is collected in the appendices.
+
+% =====================================================================
+% CHAPTER 1 : HOST ORGANIZATION
+% =====================================================================
+\chapter{Host Organization and Internship Context}
+
+\section{Presentation of OACA}
+The \textbf{Office de l'Aviation Civile et des Aéroports (OACA)} is a Tunisian public establishment placed under the supervision of the Ministry of Transport, endowed with legal personality and financial autonomy. It was created on 3 July 1970 as the \emph{Office des Ports Aériens de Tunisie} (OPAT) and took its present name on 30 June 1998 under Decree No.~98-1374.
+
+OACA has a dual mission. As the national air-navigation service provider it ensures aerodrome and approach control, air-traffic services within Tunisian airspace, aeronautical information services and the maintenance of the technical infrastructure for air navigation. As an airport operator it manages, develops and operates seven international airports --- Tunis-Carthage, Djerba-Zarzis, Sfax-Thyna, Tozeur-Nefta, Tabarka-Aïn Draham, Gafsa-Ksar and Gabès-Matmata. The airports of Monastir Habib Bourguiba and Enfidha-Hammamet are, by contrast, operated under concession by the TAV group and fall outside OACA's direct operation.
+
+Its areas of expertise span air-traffic management; communication, navigation and surveillance (CNS) systems; aeronautical information services (AIS); safety-management systems; airport certification; and airport operations. OACA is headquartered at Tunis-Carthage Airport. This breadth --- a single body running both air navigation and multiple airports --- makes OACA a textbook example of converged, safety-critical IT/OT infrastructure, and the natural backdrop for the AeroSec project.
+
+\section{The DCSI and its IT organization}
+Information systems at OACA are the responsibility of the \textbf{Direction Centrale des Systèmes d'Information (DCSI)}, one of the organization's central directorates, within which this internship was carried out. The DCSI is organized into four units, as shown in Figure~\ref{fig:org}:
+\begin{itemize}[nosep,leftmargin=1.4em]
+  \item \textbf{DERI} --- \emph{Équipements et Réseaux Informatiques} (IT equipment and networks);
+  \item \textbf{DIA} --- \emph{Informatique Aéroportuaire} (airport-specific information systems);
+  \item \textbf{DIG} --- \emph{Informatique de Gestion} (management / administrative information systems);
+  \item \textbf{Formation et Qualité} (training and quality).
+\end{itemize}
+The DERI unit is further divided into a \textbf{Division Équipements}, responsible for end-user hardware (workstations, printers, scanners and consumables), and a \textbf{Division Réseaux Informatiques}, responsible for the networks and the core collaboration and web services --- the data network itself, the Exchange messaging platform, the SharePoint intranet and the public website. It is this networking-and-services remit that AeroSec most directly addresses from a security standpoint.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.96\linewidth]{img/diag1_org.png}
+\caption{OACA information-systems organization: the DCSI directorate, its four units, and the two divisions of DERI (redrawn from the organization's internal chart).}
+\label{fig:org}
+\end{figure}
+
+\section{OACA's existing network architecture}
+OACA operates a classic hierarchical enterprise network that interconnects its headquarters buildings, the Tunis-Carthage site and the regional airports. The design follows the familiar three-tier model --- access, distribution and core --- and extends it over a wide-area network to reach geographically dispersed airports. Figure~\ref{fig:net} summarizes the architecture.
+
+At each building, user workstations terminate on an \textbf{RJ45 patch panel} and connect to \textbf{access switches} housed in the local wiring cabinet (\emph{Armoire Info}). These uplink through a \textbf{distribution switch} and a \textbf{fibre-optic panel} to the central \textbf{computer room} (\emph{Salle Informatique}), where a network cabinet (\emph{Armoire RX}) holds the \textbf{core switch}, the border \textbf{router} and the \textbf{application-server} rack. The core switch aggregates the local sites --- the headquarters buildings (\emph{Sièges}) and Tunis-Carthage Airport --- while the router connects the enterprise to the regional airports (Sfax, Gafsa and Gabès) across an \textbf{MPLS} wide-area network provided by Tunisie Télécom.
+
+Two properties of this topology are relevant to security. First, connectivity is highly centralized: the core site concentrates the servers and the inter-site and WAN links, which makes it both a strategic asset and a high-value target. Second, the network is geographically distributed over a shared MPLS backbone, so a compromise at one site has potential paths toward others. Both observations motivate strong segmentation and centralized monitoring --- precisely the properties AeroSec was built to explore.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.96\linewidth]{img/diag2_net.png}
+\caption{OACA enterprise network: three-tier campus (access / distribution / core) with centralized servers, local sites aggregated at the core switch, and regional airports reached over an MPLS WAN (redrawn from the organization's internal diagram).}
+\label{fig:net}
+\end{figure}
+
+\section{Internship context and problem statement}
+Within this environment, the DCSI must defend a centralized, geographically distributed network against a threat landscape that now routinely targets transport infrastructure. Yet detection-and-response capability cannot be rehearsed on live airport systems, and acquiring commercial SOC tooling for experimentation is costly. The practical question the internship addressed was therefore: \emph{how can an airport-representative network be modelled and defended, end to end, using open-source tools on commodity hardware, in a way that is safe to attack, rich enough to teach, and faithful enough to inform real operations?}
+
+AeroSec answers that question. It reproduces the salient features of OACA's architecture --- a centralized core and servers, multiple zones, a public-facing web presence and a Windows domain --- in a strongly segmented laboratory, and instruments it with a full SOC. The remainder of this report describes how.
+
+% =====================================================================
+% CHAPTER 2 : BACKGROUND
+% =====================================================================
+\chapter{Background and Technologies}
+
+\section{Airport IT/OT and critical-infrastructure security}
+Information technology (IT) handles data --- email, web, databases, administration --- where confidentiality and integrity usually dominate. Operational technology (OT) governs physical and safety-critical processes, where availability and safety come first. In aviation these domains increasingly share networks and data, so an IT compromise can create OT risk. The standard mitigation is \textbf{network segmentation}: dividing the estate into zones with controlled, least-privilege communication between them, so that an intrusion in one zone cannot move freely into another. AeroSec applies this principle rigorously, with five zones and a default-deny policy between them.
+
+Two regulatory frameworks frame this work. The EU \textbf{NIS2} directive extends cybersecurity and incident-reporting obligations to operators of essential services, explicitly including air transport, emphasising risk management, detection and response. \textbf{ICAO Annex 17} (Aviation Security), together with ICAO's cybersecurity guidance, requires states and operators to protect critical aviation systems from cyber threats. Both point toward exactly the capabilities AeroSec builds: segmentation, continuous monitoring, and a tested incident-response process.
+
+\section{SOC fundamentals: SIEM, IDS, SOAR}
+A Security Operations Centre combines people, process and technology to monitor and defend an environment. Its core building blocks are:
+\begin{itemize}[nosep,leftmargin=1.4em]
+  \item \textbf{SIEM} (Security Information and Event Management) --- centralizes logs and telemetry, normalizes them, and applies detection rules to raise alerts. AeroSec uses \textbf{Wazuh}.
+  \item \textbf{IDS} (Intrusion Detection System) --- inspects network traffic for malicious patterns. AeroSec uses \textbf{Snort} on the pfSense perimeter firewall.
+  \item \textbf{Case management} --- turns alerts into trackable incidents for analysts. AeroSec uses \textbf{TheHive}, with \textbf{Cortex} for enrichment.
+  \item \textbf{SOAR} (Security Orchestration, Automation and Response) --- automates triage and response across tools. AeroSec uses \textbf{Shuffle}.
+\end{itemize}
+\textbf{Detection engineering} is the discipline of writing and tuning the rules that convert raw events into meaningful, prioritized alerts --- the activity at the heart of Chapter~4.
+
+\section{Standards: MITRE ATT\&CK, NIS2, ICAO Annex 17}
+The \textbf{MITRE ATT\&CK} framework is a public knowledge base of adversary tactics and techniques, each identified by a code (for example, T1190 --- \emph{Exploit Public-Facing Application}). Mapping detections to ATT\&CK gives a common language for coverage and gaps, and every custom rule in AeroSec is tagged with the technique it detects. NIS2 and ICAO Annex~17 provide the regulatory objectives against which the lab's capabilities are assessed in Chapter~6.
+
+\section{Toolset}
+AeroSec is built entirely from open-source software, emulated in \textbf{GNS3} on a Windows host with virtual machines in \textbf{VMware Workstation}. Table~\ref{tab:tools} lists the principal components and their roles.
+
+\begin{table}[htbp]\centering
+\caption{Principal tools and their roles in AeroSec.}
+\label{tab:tools}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\hdr{Component} & \hdr{Version} & \hdr{Role}\\
+\midrule
+GNS3 & --- & Network emulation of routers, switches and links\\
+VMware Workstation & --- & Virtual machines for hosts and appliances\\
+VyOS & --- & Layer-3 core switch, inter-zone routing and segmentation firewall\\
+pfSense CE & 2.7.2 & Perimeter firewall; hosts the Snort IDS\\
+Snort & 2.9.20 & Network intrusion detection (Emerging Threats rules)\\
+Wazuh & 4.9.2 & SIEM --- manager, indexer and dashboard; endpoint agents\\
+Sysmon & 15.21 & Windows endpoint telemetry on the domain controller\\
+TheHive & 5.2 & Security incident case management\\
+Cortex & 3.1.7 & Observable enrichment / analyzers\\
+Shuffle & --- & SOAR --- orchestration and automated response\\
+Windows Server & 2022 & Active Directory domain controller (\texttt{aerosec.local})\\
+Kali Linux & 2025.3 & Attacker workstation (offensive tooling)\\
+Ubuntu Server & 22.04 & Vulnerable Flask web portal (DMZ)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+% CHAPTER 3 : DESIGN & ARCHITECTURE
+% =====================================================================
+\chapter{AeroSec --- Design and Architecture}
+
+\section{Objectives and requirements}
+The architecture was required to be \emph{representative} of an airport enterprise network (a centralized core and servers, a public web presence, a Windows domain, and distinct trust levels), \emph{strongly segmented} (default-deny between zones, with only explicitly justified flows), \emph{fully observable} (every security-relevant event reaching a central SIEM), and \emph{reproducible} on a single 16~GB laptop. These requirements shaped every subsequent decision.
+
+\section{Laboratory environment}
+The topology is emulated in GNS3 on a Windows host, with the endpoints and appliances running as VMware virtual machines. Routers and the layer-3 core run VyOS; the perimeter is pfSense; the SOC, the domain controller, the vulnerable portal and the attacker are dedicated VMs. The entire lab is self-contained, with outbound Internet access reserved for installation and for the specific external enrichment APIs used by the SOAR pipeline. Figure~\ref{fig:stack} shows the SOC service stack running as Docker containers.
+
+\section{The five-zone segmented architecture}
+AeroSec divides the network into five security zones, each a separate subnet, interconnected by a VyOS layer-3 core switch (SW1) that also acts as the segmentation firewall. An OSPF backbone (routers R1 and R2) links the perimeter and the restricted \emph{Airside} path, and a pfSense firewall fronts the environment. Figure~\ref{fig:topo} shows the topology; the zones map onto OACA's real architecture as follows: the \emph{Admin} zone corresponds to the Windows domain and management systems; the \emph{DMZ} to the public-facing web presence; the \emph{SOC} to a dedicated monitoring enclave; and \emph{Landside}/\emph{Airside} to the public-versus-restricted operational split characteristic of airports.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.98\linewidth]{img/diag3_topo.png}
+\caption{AeroSec five-zone topology: perimeter firewall and Snort IDS, an OSPF backbone, and a VyOS layer-3 core (SW1) enforcing default-deny segmentation across Landside, DMZ, Airside, Admin and SOC. A passive SPAN mirror copies DMZ traffic to the SOC.}
+\label{fig:topo}
+\end{figure}
+
+\section{Addressing plan and zone inventory}
+Each zone is a dedicated \texttt{/24} with the gateway at \texttt{.1} on SW1; the principal host in each sits at \texttt{.100}. Table~\ref{tab:zones} records the plan and the role of each zone.
+
+\begin{table}[htbp]\centering
+\caption{Zone addressing and roles.}
+\label{tab:zones}
+\begin{tabularx}{\linewidth}{@{}l l l l X@{}}
+\toprule
+\hdr{Zone} & \hdr{Subnet} & \hdr{Principal host} & \hdr{Address} & \hdr{Role}\\
+\midrule
+Landside & \texttt{10.10.10.0/24} & Kali Attacker & \texttt{.100} & Public / untrusted zone; attack origin\\
+DMZ & \texttt{10.10.20.0/24} & Flask Portal & \texttt{.100} & Deliberately vulnerable public web app\\
+Airside & \texttt{10.10.30.0/24} & Airside-PC & \texttt{.100} & Restricted operations (critical/OT analogue)\\
+Admin & \texttt{10.10.40.0/24} & DC01 & \texttt{.100} & Active Directory domain controller\\
+SOC & \texttt{10.10.50.0/24} & Kali SOC & \texttt{.100} & Monitoring enclave: SIEM, cases, SOAR\\
+Uplink & \texttt{10.10.0.0/30} & pfSense / R1 & \texttt{.10 / .2} & Perimeter and backbone interconnect\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Segmentation policy}
+SW1 enforces a stateful, default-deny forwarding policy. Only the flows in Table~\ref{tab:rules} are permitted; every other inter-zone attempt is dropped. The policy encodes least privilege: the public Landside zone can reach only the DMZ; the DMZ can initiate nothing (so a compromised web server cannot pivot); Admin may administer the DMZ and Airside; and the SOC may reach every zone for management and monitoring. Table~\ref{tab:matrix} gives the resulting communication matrix. Figure~\ref{fig:sw1} shows the live rule set on SW1.
+
+\begin{table}[htbp]\centering
+\caption{Zone-to-zone communication matrix (connection-initiating direction). \ding{51}~= permitted, \ding{55}~= denied.}
+\label{tab:matrix}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l ccccc@{}}
+\toprule
+\textbf{from $\downarrow$ \ /\ to $\rightarrow$} & \textbf{Landside} & \textbf{DMZ} & \textbf{Airside} & \textbf{Admin} & \textbf{SOC}\\
+\midrule
+Landside & --- & \ding{51} & \ding{55} & \ding{55} & \ding{55}\\
+DMZ & \ding{55} & --- & \ding{55} & \ding{55} & \ding{55}\\
+Airside & \ding{55} & \ding{55} & --- & \ding{55} & \ding{55}\\
+Admin & \ding{55} & \ding{51} & \ding{51} & --- & \ding{55}\\
+SOC & \ding{51} & \ding{51} & \ding{51} & \ding{51} & ---\\
+\bottomrule
+\end{tabular}
+\renewcommand{\arraystretch}{1.0}
+\end{table}
+
+\begin{table}[htbp]\centering
+\caption{SW1 forwarding rules (stateful; default action: drop).}
+\label{tab:rules}
+\begin{tabularx}{\linewidth}{@{}c l X@{}}
+\toprule
+\hdr{Rule} & \hdr{Flow} & \hdr{Purpose}\\
+\midrule
+10 & Established / related & Stateful return traffic\\
+100 & SOC $\rightarrow$ any & Monitoring and management from the SOC\\
+150 & Admin $\rightarrow$ SOC \texttt{tcp 1514/1515} & Wazuh agent enrolment and events (DC01)\\
+160 & pfSense $\rightarrow$ SOC \texttt{udp 514} & Snort syslog to the SIEM\\
+170 & DMZ $\rightarrow$ SOC \texttt{tcp 1514/1515} & Wazuh agent events (portal)\\
+200 & Admin $\rightarrow$ DMZ & Administration of exposed services\\
+210 & Admin $\rightarrow$ Airside & Administration of restricted operations\\
+300 & Landside $\rightarrow$ DMZ only & Sole path open to the public zone\\
+drop & everything else & Default-deny\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig01.png}}
+\caption{The live default-deny forwarding filter on the VyOS core switch SW1, showing the numbered inter-zone rules of Table~\ref{tab:rules}.}
+\label{fig:sw1}
+\end{figure}
+
+The segmentation is verified from the attacker: the only reachable target from the Landside zone is the DMZ portal, while the SOC, Admin and Airside zones are unreachable. Figure~\ref{fig:allow} shows the permitted Landside~$\rightarrow$~DMZ path returning HTTP~200, and Figure~\ref{fig:deny} shows a cross-zone attempt to the Admin zone being dropped.
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.90\linewidth]{img/fig03.png}}
+\caption{Permitted path: the attacker in the Landside zone reaches the DMZ portal (\texttt{10.10.20.100}) and receives HTTP~200.}
+\label{fig:allow}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.90\linewidth]{img/fig02.png}}
+\caption{Denied path: an attempt from the DMZ toward the Admin zone (\texttt{10.10.40.100}) returns 100\% packet loss --- the default-deny policy blocks the pivot.}
+\label{fig:deny}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig18.png}}
+\caption{The SOC service stack running as Docker containers on the Kali SOC VM --- Wazuh, TheHive and Shuffle.}
+\label{fig:stack}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig05.png}}
+\caption{The Wazuh agents: the domain controller (DC01, agent~001) and the DMZ portal (dmz-portal, agent~002), both active and reporting to the manager.}
+\label{fig:agents}
+\end{figure}
+
+\paragraph{Design consequence.} Because Landside~$\rightarrow$~DMZ traffic is routed directly by SW1 (rule~300) and never traverses pfSense, the perimeter firewall cannot drop an attack against the portal. This single fact drives the response design in Chapter~5: enforcement must be delivered at the host, on the DMZ portal itself.
+
+% =====================================================================
+% CHAPTER 4 : DETECTION ENGINEERING
+% =====================================================================
+\chapter{Detection Engineering}
+
+\section{Telemetry pipeline}
+All security-relevant events converge on a single Wazuh manager in the SOC zone. Three sensor layers feed it, and a passive network tap preserves full packet visibility of the DMZ:
+\begin{itemize}[nosep,leftmargin=1.4em]
+  \item \textbf{Endpoint (Admin):} Sysmon on the domain controller DC01 $\rightarrow$ Wazuh agent~001 $\rightarrow$ manager (via SW1 rule~150).
+  \item \textbf{Application (DMZ):} the Flask portal's web logs and real-time file-integrity monitoring (FIM) $\rightarrow$ Wazuh agent~002 $\rightarrow$ manager (via rule~170).
+  \item \textbf{Network (perimeter):} Snort on pfSense $\rightarrow$ syslog $\rightarrow$ manager (via rule~160).
+  \item \textbf{Passive tap:} SW1 mirrors DMZ traffic (SPAN) to the SOC host for packet-level analysis.
+\end{itemize}
+On the manager, custom decoders parse the Flask and Snort formats, and custom rules --- tagged with MITRE ATT\&CK techniques --- turn events into prioritized alerts. Any alert at level~10 or above triggers the automated response pipeline of Chapter~5. Figure~\ref{fig:overview} shows the Wazuh overview with the agent and severity summary, and Figure~\ref{fig:hunting} the Threat Hunting view with the alert totals and MITRE breakdown.
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig04.png}}
+\caption{Wazuh overview dashboard: agent summary, severity distribution and the active security modules (FIM, MITRE ATT\&CK, threat hunting).}
+\label{fig:overview}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig07.png}}
+\caption{Wazuh Threat Hunting dashboard: alert totals and the Top-10 MITRE ATT\&CK techniques observed.}
+\label{fig:hunting}
+\end{figure}
+
+\section{Network-layer detection (Snort)}
+Snort on pfSense inspects traffic using Emerging Threats rule categories. A small set of Wazuh rules decodes Snort's output and assigns severities and ATT\&CK techniques, so network and host detections share one dashboard. Table~\ref{tab:snort} summarizes the network-layer rules.
+
+\begin{table}[htbp]\centering
+\caption{Network-layer detection rules (Snort events decoded in Wazuh).}
+\label{tab:snort}
+\begin{tabularx}{\linewidth}{@{}c c X l@{}}
+\toprule
+\hdr{Rule} & \hdr{Level} & \hdr{Trigger} & \hdr{MITRE}\\
+\midrule
+100100 & 3 & Any decoded Snort event (baseline) & ---\\
+100110 & 12 & \texttt{ET SCAN} --- network scanning & T1046\\
+100111 & 13 & \texttt{ET EXPLOIT} & T1190\\
+100112 & 13 & \texttt{ET TROJAN / ET MALWARE} & T1071\\
+100101--103 & 5--12 & Snort priority-based fallbacks & ---\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Host-layer detection (Wazuh)}
+The richest detections come from the Wazuh agent on the DMZ portal, which parses Flask/Werkzeug logs and watches the filesystem. Because the default web-log decoders target Apache and nginx, a custom decoder was written for the portal's Python logs. File-integrity monitoring runs in real time on the file-upload directory --- the path a web shell would target. Table~\ref{tab:wazuh} lists the host-layer rules; those marked ``live-fire'' were exercised during the attack campaign of Chapter~5. Figures~\ref{fig:mitred} and~\ref{fig:mitree} show the consolidated MITRE ATT\&CK view, where each detection is mapped to a tactic and technique.
+
+\begin{table}[htbp]\centering
+\caption{Host-layer detection rules (Wazuh on the DMZ portal).}
+\label{tab:wazuh}
+\begin{tabularx}{\linewidth}{@{}c c X l l@{}}
+\toprule
+\hdr{Rule} & \hdr{Level} & \hdr{Trigger} & \hdr{MITRE} & \hdr{Status}\\
+\midrule
+100200 & 3 & Baseline portal event (recon noise) & --- & live-fire\\
+100210 & 12 & SQL-injection patterns in URL & T1190 & live-fire\\
+100220 & 14 & Executable dropped in \texttt{uploads/} (FIM) & T1505.003 & live-fire\\
+100221 & 13 & Application code / templates modified (FIM) & T1554 & pending\\
+100230 & 10 & HTTP 401 on \texttt{/admin/login} & T1110 & live-fire\\
+100240 & 10 & HTTP 500 on \texttt{/flights/search} & T1190 & logtest\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig13.png}}
+\caption{Wazuh MITRE ATT\&CK dashboard: top tactics, attacks by technique, and techniques broken down by agent.}
+\label{fig:mitred}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig14.png}}
+\caption{MITRE ATT\&CK events table: each event mapped to its tactic and technique (SQL injection $\rightarrow$ Initial Access / T1190; failed admin login $\rightarrow$ Credential Access / T1110).}
+\label{fig:mitree}
+\end{figure}
+
+% =====================================================================
+% CHAPTER 5 : ATTACK & RESPONSE
+% =====================================================================
+\chapter{Attack Simulation and SOC Response}
+
+\section{Attack Phase~1 --- the kill chain}
+To validate the SOC end to end, a realistic attack campaign was launched from the Kali workstation in the Landside zone against the DMZ portal --- the only path the segmentation policy permits from the public zone. Phase~1 followed a classic web-application kill chain.
+
+\paragraph{A1 --- Reconnaissance.} Port and service discovery against the portal, probing the exposed web service and its endpoints (Figure~\ref{fig:nmap}).
+
+\paragraph{A2 --- SQL-injection exfiltration.} A manual UNION-based SQL injection against the flight-search endpoint extracted the user table: 5 of 5 usernames and 5 of 5 bcrypt password hashes, plus sample booking references and passport numbers --- illustrating the data-breach impact of an unparameterized query (Figure~\ref{fig:sqli}).
+
+\paragraph{A3 --- Credential compromise.} Offline cracking of the exfiltrated hashes (John the Ripper, bcrypt) recovered the weak administrator credential \texttt{admin:admin123} in roughly nine seconds; the four random 16-character passwords resisted the wordlist --- demonstrating that a single weak password compromises the set (Figure~\ref{fig:john}). An online brute force against \texttt{/admin/login} then exercised the authentication endpoint.
+
+\paragraph{A4 / A5 --- Web shell and RCE (planned).} Authenticated web-shell upload and remote code execution were scoped for a second phase (Chapter~6); the session cookie needed to begin them was already captured.
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.95\linewidth]{img/fig08.png}}
+\caption{A1 --- reconnaissance: port and service scan of the DMZ portal from the attacker.}
+\label{fig:nmap}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.95\linewidth]{img/fig09.png}}
+\caption{A2 --- SQL injection: the UNION-based query exfiltrates the five bcrypt password hashes from the user table.}
+\label{fig:sqli}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.95\linewidth]{img/fig11.png}}
+\caption{A3 --- credential compromise: John the Ripper cracks the weak \texttt{admin} password while the random passwords resist.}
+\label{fig:john}
+\end{figure}
+
+\section{Detection and Tier-1 triage}
+The campaign was detected end to end. Over the attack window the SIEM harvested \textbf{15{,}156 alerts}, which Tier-1 triage resolved into a clear picture of the kill chain: the overwhelming majority were low-severity reconnaissance noise, while a small number of high-severity alerts pinpointed the injection and brute-force activity. Table~\ref{tab:score} summarizes the scorecard; Figures~\ref{fig:detsqli} and~\ref{fig:detbf} show the SQL-injection and brute-force detections in Wazuh.
+
+\begin{table}[htbp]\centering
+\caption{Detection scorecard for Attack Phase~1.}
+\label{tab:score}
+\begin{tabularx}{\linewidth}{@{}X l c l@{}}
+\toprule
+\hdr{Signal} & \hdr{Rule} & \hdr{Count} & \hdr{Technique}\\
+\midrule
+Reconnaissance / baseline noise & 100200 & 15{,}081 & ---\\
+SQL injection & 100210 & 23 & T1190\\
+Brute force & 100230 & 52 & T1110\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The signal-to-noise ratio is itself a finding: effective triage is not about seeing every event but about surfacing the few that matter. The MITRE-tagged high-severity rules did exactly that, isolating 75 actionable alerts from more than fifteen thousand.
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig10.png}}
+\caption{Detection of the SQL injection in Wazuh --- rule~100210, level~12, technique T1190, agent \texttt{dmz-portal}.}
+\label{fig:detsqli}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig12.png}}
+\caption{Detection of the brute force --- rule~100230, level~10, ``Failed admin login from 10.10.10.100'' (T1110).}
+\label{fig:detbf}
+\end{figure}
+
+\section{Case management with TheHive}
+High-severity alerts are promoted automatically into TheHive as trackable cases. A small integration on the Wazuh manager posts every alert at level~10 or above to TheHive, mapping Wazuh severity to case severity and using a source reference to avoid duplicates. During testing, the SQL-injection rule (level~12 $\rightarrow$ High) and the brute-force rule (level~10 $\rightarrow$ Medium) correctly created and de-duplicated alerts (Figure~\ref{fig:thehive}). Cortex is deployed for observable enrichment; in this environment its analyzers are catalogued but their execution is deferred, so enrichment is instead performed directly within the SOAR pipeline.
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig15.png}}
+\caption{TheHive: alerts created automatically from the Wazuh detections, carrying the rule ID, the MITRE technique (T1190), the source agent and High severity.}
+\label{fig:thehive}
+\end{figure}
+
+\section{Automated response: the SOAR pipeline}
+The same integration also forwards qualifying alerts to a Shuffle workflow, \texttt{AeroSec-Alert-Triage-v1} (Figure~\ref{fig:wf}), which performs enrichment, machine-assisted assessment and guarded response. The stages are:
+\begin{enumerate}[nosep,leftmargin=1.6em]
+  \item \textbf{Extract and enrich.} The workflow extracts the source IP and queries AbuseIPDB for its reputation (Figure~\ref{fig:enrich}).
+  \item \textbf{Machine-assisted triage.} A large-language model (Groq, \texttt{openai/gpt-oss-120b}) assesses the alert and returns a structured verdict: a recommendation (block / monitor / dismiss), a confidence value and a risk score.
+  \item \textbf{Guarded decision.} Decision logic combines the signals under safety rails: a global kill-switch, an RFC1918 rule that never blocks internal management addresses (with a carve-out for the lab attacker range), a threat-intelligence override, and a confidence threshold on the model's verdict.
+  \item \textbf{Enforce.} On a block decision the workflow updates a pfSense alias through the firewall's REST API as a central record and, crucially, triggers a Wazuh active-response that applies an \texttt{iptables} drop \emph{on the DMZ portal itself} --- the point where the attack traffic actually arrives. The case in TheHive is tagged \texttt{SOAR:blocked} or \texttt{SOAR:monitored} accordingly.
+\end{enumerate}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig06.png}}
+\caption{The Shuffle SOAR workflow \texttt{AeroSec-Alert-Triage-v1}: webhook trigger, source-IP extraction, enrichment and the guarded response action.}
+\label{fig:wf}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig16.png}}
+\caption{A finished Shuffle execution: the incoming alert payload (source IP \texttt{10.10.10.100}, rule~100210, level~12, agent \texttt{dmz-portal}) drives the triage and response.}
+\label{fig:exec}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\fbox{\includegraphics[width=0.98\linewidth]{img/fig17.png}}
+\caption{Inside the workflow: source-IP extraction followed by AbuseIPDB reputation enrichment, feeding the decision logic.}
+\label{fig:enrich}
+\end{figure}
+
+\paragraph{Verified live-fire block.} In an end-to-end test, a SQL injection from the lab attacker (\texttt{10.10.10.100}) produced an LLM verdict of \emph{block} at confidence \textbf{0.95}; the pfSense alias was updated, host-level enforcement dropped the attacker's traffic, and the TheHive case was tagged \texttt{SOAR:blocked}. The SOC's own address (\texttt{10.10.50.100}) was correctly protected by the RFC1918 safety rail and never blocked. This closes the loop: an attack is detected, enriched, assessed, decided upon and neutralized without human intervention, while safety rails prevent the automation from harming legitimate systems.
+
+% =====================================================================
+% CHAPTER 6 : RESULTS & EVALUATION
+% =====================================================================
+\chapter{Results and Evaluation}
+
+\section{Summary of achievements}
+AeroSec delivers a complete, working airport-SOC blueprint. A five-zone segmented network with default-deny enforcement was built and verified; a full open-source SOC was deployed on a single laptop; custom detection content was engineered at both the network and host layers and mapped to MITRE ATT\&CK; a realistic multi-stage attack was executed and detected end to end; and an automated, LLM-assisted response pipeline produced a verified, safe, automatic block of malicious traffic. Every element is reproducible and documented.
+
+\section{Standards alignment}
+The capabilities map directly onto the objectives of the frameworks introduced in Chapter~2, as summarized in Table~\ref{tab:align}.
+
+\begin{table}[htbp]\centering
+\caption{Alignment of AeroSec capabilities with security frameworks.}
+\label{tab:align}
+\begin{tabularx}{\linewidth}{@{}X X@{}}
+\toprule
+\hdr{Capability in AeroSec} & \hdr{Framework objective}\\
+\midrule
+Five-zone, default-deny segmentation (IT/OT separation) & NIS2 risk management; ICAO Annex~17 protection of critical systems\\
+Centralized monitoring and MITRE-tagged detection & NIS2 detection; ATT\&CK technique coverage\\
+Case management and automated triage / response & NIS2 incident handling and response\\
+End-to-end attack validation and evidence capture & NIS2 testing / assurance; ICAO security assessment\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Limitations}
+The lab is an emulation on constrained hardware, so throughput and scale are not representative of production. Cortex analyzer execution is deferred because of a container-in-container limitation, with enrichment performed in the SOAR layer instead. The machine-assisted triage depends on an external LLM service and on prompt quality; its verdicts are gated by safety rails precisely because such components must not be trusted blindly. Finally, Attack Phase~2 (web shell and remote code execution, and a blocked Airside pivot) remains to be executed, as set out next.
+
+% =====================================================================
+% GENERAL CONCLUSION
+% =====================================================================
+\chapter*{General Conclusion and Future Work}
+\addcontentsline{toc}{chapter}{General Conclusion and Future Work}
+\markboth{General Conclusion and Future Work}{}
+
+This internship produced AeroSec, a portfolio-grade airport IT/OT security laboratory that reproduces the salient features of OACA's network and defends them with a complete open-source SOC. The project demonstrates the full defensive lifecycle --- segmentation, detection engineering, attack simulation, triage, and automated response --- on commodity hardware, and verifies it with a real, end-to-end attack that was detected and automatically neutralized. Beyond its technical results, the work shows how an organization like OACA could stand up and rehearse genuine detection-and-response capability aligned with NIS2 and ICAO Annex~17.
+
+Several extensions follow naturally:
+\begin{itemize}[nosep,leftmargin=1.4em]
+  \item \textbf{Attack Phase~2} --- authenticated web-shell upload and remote code execution against the portal, followed by an attempted (and segmentation-blocked) pivot toward the Airside zone, exercising rules 100220 and 100221.
+  \item \textbf{Pass-the-Hash scenario} --- lateral-movement testing against the Active Directory domain, with Sysmon-based detection on DC01.
+  \item \textbf{Enrichment maturity} --- restoring Cortex analyzer execution and adding further threat-intelligence sources.
+  \item \textbf{Infrastructure as code} --- automating lab build-out for repeatability and classroom use.
+  \item \textbf{Toward production} --- scaling the detection content and SOAR playbooks for evaluation against a representative subset of OACA's real estate.
+\end{itemize}
+
+% =====================================================================
+% APPENDICES
+% =====================================================================
+\appendix
+\chapter{SOAR Decision Logic}
+The response decision is evaluated in the following order; the first rule that applies determines the outcome, and safety rails take precedence over the model's recommendation.
+
+\begin{lstlisting}
+if kill_switch_enabled:              action = MONITOR     # global off-switch
+elif src_ip in RFC1918 and src_ip not in LAB_ATTACKER_RANGE:
+                                     action = MONITOR     # never block internal mgmt
+elif threat_intel.is_malicious(src_ip):
+                                     action = BLOCK       # intel override
+elif llm.recommendation == "block" and llm.confidence >= THRESHOLD:
+                                     action = BLOCK       # model-driven, gated
+else:                                action = MONITOR
+
+if action == BLOCK:
+    pfsense.add_to_alias("SOAR_blocked_ips", src_ip)            # central record
+    wazuh.active_response("firewall-drop", agent="002", ip=src_ip)  # host enforcement
+    thehive.tag(alert, "SOAR:blocked")
+else:
+    thehive.tag(alert, "SOAR:monitored")
+\end{lstlisting}
+
+\chapter{Software Versions}
+pfSense CE 2.7.2; Snort 2.9.20; Wazuh 4.9.2 (manager, indexer, dashboard, agents); Sysmon 15.21; TheHive 5.2 with Cassandra 4.1 and Elasticsearch 7.17.28; Cortex 3.1.7; Shuffle (frontend, backend, orborus, OpenSearch 2.14.0); Windows Server 2022; Kali Linux 2025.3; Ubuntu Server 22.04. External services used by the SOAR pipeline: AbuseIPDB, Groq (\texttt{openai/gpt-oss-120b}) and the pfSense REST API.
+
+% =====================================================================
+% REFERENCES
+% =====================================================================
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+\markboth{References}{}
+\begin{enumerate}[leftmargin=2em]
+  \item Office de l'Aviation Civile et des Aéroports --- official website, \texttt{https://www.oaca.nat.tn}.
+  \item ``Tunisian Civil Aviation and Airports Authority,'' Wikipedia.
+  \item OACA, ``Présentation'' (Decree No.~98-1374 of 30 June 1998; Law 70-30 of 3 July 1970).
+  \item MITRE ATT\&CK\textsuperscript{\textregistered} --- Enterprise Matrix, \texttt{https://attack.mitre.org}.
+  \item Directive (EU) 2022/2555 (NIS2), Official Journal of the European Union.
+  \item ICAO, Annex 17 to the Convention on International Civil Aviation --- Security; and ICAO cybersecurity guidance.
+  \item Wazuh documentation, \texttt{https://documentation.wazuh.com}.
+  \item Snort and the Emerging Threats rule set, \texttt{https://www.snort.org}.
+  \item pfSense documentation, Netgate, \texttt{https://docs.netgate.com}.
+  \item StrangeBee --- TheHive and Cortex documentation, \texttt{https://docs.strangebee.com}.
+  \item Shuffle --- open-source SOAR, \texttt{https://shuffler.io}.
+  \item GNS3 --- network emulation, \texttt{https://www.gns3.com}.
+\end{enumerate}
+
+\end{document}
